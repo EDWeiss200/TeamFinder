@@ -1,0 +1,169 @@
+.teams-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--color-blue);
+  font-family: "Golos Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ── Шапка ─────────────────────────────────────────────── */
+
+.teams-page__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(16px, 2vw, 38px) clamp(16px, 2.6vw, 50px) 0;
+}
+
+.teams-page__logo {
+  color: #fff;
+  font-family: Montserrat, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.teams-page__avatar {
+  width: clamp(32px, 2.1vw, 40px);
+  height: clamp(32px, 2.1vw, 40px);
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ffffff 0%, #b9c6d8 60%, #7f8fa6 100%);
+}
+
+.teams-page__avatar:hover {
+  border-color: #fff;
+}
+
+/* ── Hero ──────────────────────────────────────────────── */
+
+.teams-page__hero {
+  position: relative;
+  padding-bottom: clamp(16px, 2vw, 32px);
+  overflow: hidden;
+}
+
+/* Заголовок лежит поверх сетки баннера, как на главной
+   и на странице события (координаты из Banner.svg 1800×746). */
+.teams-page__hero-title {
+  position: absolute;
+  z-index: 1;
+  top: clamp(8px, 1.28vw, 26px);
+  left: 50%;
+  width: 100%;
+  padding: 0 16px;
+  color: #fff;
+  font-family: Montserrat, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(26px, 6.3vw, 126px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.teams-page__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* ── Белый блок ────────────────────────────────────────── */
+
+.teams-page__content {
+  flex: 1;
+  padding: clamp(24px, 2.6vw, 50px) 0 clamp(48px, 6vw, 96px);
+  border-radius: clamp(20px, 2.2vw, 44px) clamp(20px, 2.2vw, 44px) 0 0;
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.teams-page__inner {
+  width: min(1920px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 7.8vw, 150px);
+}
+
+.teams-page__title {
+  font-family: Unbounded, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(34px, 5vw, 96px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* ── Поиск команды ─────────────────────────────────────── */
+
+.teams__search {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 0.84vw, 16px);
+  height: 50px;
+  margin: clamp(24px, 2.6vw, 50px) 0 50px;
+  padding: 0 clamp(16px, 1.25vw, 24px);
+  border-radius: 40px;
+  background: #e7e7e7;
+  box-shadow: 2px 2px 6px rgb(0 0 0 / 25%);
+}
+
+.teams__search-icon {
+  flex: none;
+  width: 24px;
+  height: 23px;
+}
+
+.teams__search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.teams__search-input::placeholder {
+  color: #636363;
+}
+
+.teams__search-input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+/* ── Сетка карточек ────────────────────────────────────── */
+
+.teams__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 50px 124px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teams__empty {
+  margin-top: 50px;
+  font-size: clamp(15px, 1.04vw, 20px);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.teams__notice {
+  margin: 0 0 30px;
+  padding: clamp(12px, 0.84vw, 16px) clamp(16px, 1.25vw, 24px);
+  border-radius: 12px;
+  background: #eaf5cf;
+  color: #33420a;
+  font-size: clamp(14px, 1vw, 18px);
+  font-weight: 600;
+  line-height: 1.4;
+}

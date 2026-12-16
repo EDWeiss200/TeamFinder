@@ -1,0 +1,430 @@
+.organizer-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--color-blue);
+  font-family: "Golos Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ── Шапка ─────────────────────────────────────────────── */
+
+.organizer-page__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(16px, 1.3vw, 25px) clamp(16px, 2.6vw, 50px) clamp(12px, 1vw, 20px);
+}
+
+.organizer-page__logo {
+  color: #fff;
+  font-family: Montserrat, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.organizer-page__avatar {
+  width: clamp(32px, 2.1vw, 40px);
+  height: clamp(32px, 2.1vw, 40px);
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ffffff 0%, #b9c6d8 60%, #7f8fa6 100%);
+}
+
+.organizer-page__avatar:hover {
+  border-color: #fff;
+}
+
+.organizer-page__status {
+  padding: clamp(24px, 2.6vw, 50px);
+  color: #fff;
+  font-size: clamp(16px, 1.04vw, 20px);
+  font-weight: 600;
+}
+
+/* ── Белый блок ────────────────────────────────────────── */
+
+.organizer-page__content {
+  flex: 1;
+  padding: clamp(24px, 2.6vw, 50px) 0 clamp(48px, 6vw, 96px);
+  border-radius: clamp(20px, 2.2vw, 44px) clamp(20px, 2.2vw, 44px) 0 0;
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.organizer-page__inner {
+  width: min(1920px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 7.8vw, 150px);
+}
+
+/* ── Панель формы ──────────────────────────────────────── */
+
+.organizer-form {
+  padding: clamp(20px, 2.6vw, 50px);
+  border-radius: 30px;
+  background: #e7e7e7;
+  box-shadow: 2px 2px 6px rgb(0 0 0 / 25%);
+}
+
+.organizer-form__title {
+  font-family: Unbounded, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(30px, 3.33vw, 64px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* ── Поля ввода ────────────────────────────────────────── */
+
+.organizer-form__input {
+  display: block;
+  width: 100%;
+  padding: 0 clamp(14px, 1.25vw, 24px);
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: clamp(14px, 0.94vw, 18px);
+  font-weight: 500;
+}
+
+.organizer-form__input--name {
+  height: clamp(48px, 3.7vw, 71px);
+  margin-top: clamp(16px, 1.25vw, 24px);
+}
+
+.organizer-form__input--size {
+  height: clamp(42px, 2.92vw, 56px);
+  margin-top: clamp(14px, 1.04vw, 20px);
+}
+
+.organizer-form__input::placeholder,
+.organizer-form__textarea::placeholder {
+  color: #636363;
+  font-weight: 500;
+  opacity: 1;
+}
+
+.organizer-form__input:focus-visible,
+.organizer-form__textarea:focus-visible,
+.organizer-form__date-input:focus-visible {
+  outline: 2px solid #4b69ef;
+  outline-offset: 2px;
+}
+
+.organizer-form__input:disabled,
+.organizer-form__textarea:disabled,
+.organizer-form__date-input:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* ── Даты ──────────────────────────────────────────────── */
+
+.organizer-form__dates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.25vw, 24px);
+  margin-top: clamp(14px, 1.04vw, 20px);
+}
+
+.organizer-form__date {
+  position: relative;
+  display: block;
+}
+
+.organizer-form__date-input {
+  display: block;
+  width: 100%;
+  height: clamp(42px, 2.92vw, 56px);
+  padding: 0 clamp(8px, 0.63vw, 12px);
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: clamp(12px, 0.73vw, 14px);
+  font-weight: 500;
+}
+
+.organizer-form__date-input.is-empty:not(:focus) {
+  color: transparent;
+}
+
+.organizer-form__date-input.is-empty:not(:focus)::-webkit-datetime-edit {
+  color: transparent;
+}
+
+.organizer-form__date-input.is-empty:not(:focus)::-webkit-calendar-picker-indicator {
+  opacity: 0;
+}
+
+.organizer-form__date-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: #fff;
+  color: #636363;
+  font-size: clamp(12px, 0.84vw, 16px);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.organizer-form__date:focus-within .organizer-form__date-placeholder {
+  opacity: 0;
+}
+
+/* ── Тип и формат ──────────────────────────────────────── */
+
+.organizer-form__group {
+  margin-top: clamp(14px, 1.04vw, 20px);
+}
+
+.organizer-form__label {
+  margin: 0 0 clamp(10px, 0.73vw, 14px);
+  font-size: clamp(15px, 1.04vw, 20px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.organizer-form__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(10px, 0.84vw, 16px);
+}
+
+.organizer-chip {
+  padding: clamp(8px, 0.63vw, 12px) clamp(14px, 1.25vw, 24px);
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: Unbounded, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(13px, 0.84vw, 16px);
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 12%);
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.organizer-chip:hover {
+  background: #f7f8ff;
+  transform: translateY(-1px);
+}
+
+.organizer-chip[aria-pressed="true"] {
+  background: var(--color-lime);
+  box-shadow: none;
+}
+
+.organizer-chip:disabled {
+  opacity: 0.7;
+  cursor: default;
+  transform: none;
+}
+
+/* ── Описание ──────────────────────────────────────────── */
+
+.organizer-form__textarea {
+  display: block;
+  width: 100%;
+  min-height: clamp(110px, 8.7vw, 167px);
+  margin-top: clamp(16px, 1.25vw, 24px);
+  padding: clamp(12px, 0.84vw, 16px) clamp(14px, 1.25vw, 24px);
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: clamp(14px, 0.94vw, 18px);
+  font-weight: 500;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+/* ── Загрузка изображений ──────────────────────────────── */
+
+.organizer-form__uploads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 1.5vw, 28px);
+  margin-top: clamp(16px, 1.25vw, 24px);
+}
+
+.organizer-form__upload-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.organizer-form__upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(100px, 8.85vw, 170px);
+  padding: 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #636363;
+  font-size: clamp(14px, 0.94vw, 18px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+}
+
+.organizer-form__upload:hover {
+  box-shadow: inset 0 0 0 2px #4b69ef;
+}
+
+.organizer-form__upload:focus-within {
+  outline: 2px solid #4b69ef;
+  outline-offset: 2px;
+}
+
+.organizer-form__upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.organizer-form__upload-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.organizer-form__upload-caption {
+  position: absolute;
+  bottom: clamp(8px, 0.63vw, 12px);
+  left: 50%;
+  z-index: 1;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 92%);
+  color: var(--color-ink);
+  font-size: clamp(12px, 0.73vw, 14px);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.organizer-form__upload-error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* ── Ошибка и кнопка ───────────────────────────────────── */
+
+.organizer-form__error {
+  margin-top: clamp(20px, 1.5vw, 30px);
+  color: #b3261e;
+  font-size: clamp(14px, 1vw, 18px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.organizer-form__submit {
+  display: block;
+  width: 100%;
+  height: clamp(48px, 3.7vw, 71px);
+  margin-top: clamp(20px, 1.5vw, 30px);
+  border: 0;
+  border-radius: 45px;
+  background: #4b69ef;
+  color: #fff;
+  font-family: Unbounded, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(14px, 1.04vw, 20px);
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color 0.15s ease;
+}
+
+.organizer-form__submit:hover {
+  background: #3f5ce0;
+}
+
+.organizer-form__submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* ── Нет доступа ───────────────────────────────────────── */
+
+.organizer-denied {
+  padding: clamp(20px, 2.6vw, 50px);
+  border-radius: 30px;
+  background: #e7e7e7;
+  box-shadow: 2px 2px 6px rgb(0 0 0 / 25%);
+}
+
+.organizer-denied__text {
+  max-width: 760px;
+  margin-top: clamp(16px, 1.25vw, 24px);
+  color: #33343d;
+  font-size: clamp(15px, 1.04vw, 20px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.organizer-denied__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(22px, 1.7vw, 32px);
+  padding: 14px 28px;
+  border-radius: 45px;
+  background: #4b69ef;
+  color: #fff;
+  font-family: Unbounded, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(13px, 0.84vw, 16px);
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color 0.15s ease;
+}
+
+.organizer-denied__link:hover {
+  background: #3f5ce0;
+}
+
+/* ── Адаптация для узких экранов ───────────────────────── */
+
+@media (max-width: 1100px) {
+  .organizer-form__dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .organizer-form__dates,
+  .organizer-form__uploads {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

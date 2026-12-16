@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8">
+    <title>debug</title>
+  <style type="text/css" data-vite-dev-id="C:/Users/Stepa/Desktop/TeamFinderFront/src/pages/Home/Home.css">.home {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--color-blue);
+}
+
+/* ── Шапка ─────────────────────────────────────────────── */
+
+.home__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(16px, 2vw, 38px) clamp(16px, 2.6vw, 50px) 0;
+}
+
+.home__logo {
+  color: #fff;
+  font-size: clamp(18px, 1.3vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.home__avatar {
+  width: clamp(32px, 2.1vw, 40px);
+  height: clamp(32px, 2.1vw, 40px);
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ffffff 0%, #b9c6d8 60%, #7f8fa6 100%);
+}
+
+.home__avatar:hover {
+  border-color: #fff;
+}
+
+/* ── Hero ──────────────────────────────────────────────── */
+
+.home__hero {
+  position: relative;
+  padding-bottom: clamp(28px, 3vw, 56px);
+  overflow: hidden;
+}
+
+/* Заголовок лежит поверх сетки, как в макете: координаты взяты из Banner.svg
+   (текст в 1800×746 начинается с x=576, y=23 при кегле ≈104px). */
+.home__title {
+  position: absolute;
+  z-index: 1;
+  top: clamp(8px, 1.28vw, 26px);
+  left: 50%;
+  width: 100%;
+  padding: 0 16px;
+  color: #fff;
+  font-size: clamp(26px, 6.3vw, 126px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.home__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.home__hero-bottom {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  padding: 0 clamp(16px, 7.8vw, 150px);
+  margin-top: clamp(-40px, -2.6vw, -8px);
+}
+
+.home__pill {
+  display: grid;
+  place-items: center;
+  justify-self: start;
+  width: min(23.4vw, 450px);
+  min-height: clamp(52px, 4.4vw, 85px);
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  font-size: clamp(15px, 1.35vw, 26px);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home__pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgb(0 0 0 / 25%);
+}
+
+.home__pill--action {
+  justify-self: end;
+}
+
+.home__dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home__dot {
+  width: clamp(24px, 2vw, 34px);
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 55%);
+}
+
+.home__dot--active {
+  width: clamp(28px, 2.3vw, 40px);
+  background: var(--color-ink);
+}
+
+/* ── Блок событий ──────────────────────────────────────── */
+
+.home__events {
+  flex: 1;
+  padding: clamp(28px, 3.5vw, 56px) 0 clamp(48px, 6vw, 96px);
+  border-radius: clamp(20px, 2.2vw, 44px) clamp(20px, 2.2vw, 44px) 0 0;
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.home__events-title {
+  font-size: clamp(26px, 2.6vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.home__month {
+  width: min(1620px, 100%);
+  margin: clamp(20px, 2.6vw, 44px) auto 0;
+  padding: 0 clamp(16px, 7.8vw, 150px);
+  font-size: clamp(15px, 1.25vw, 20px);
+  font-weight: 700;
+}
+
+.home__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 5.2vw, 100px);
+  width: min(1620px, 100%);
+  margin: clamp(12px, 1.4vw, 20px) auto 0;
+  padding: 0 clamp(16px, 7.8vw, 150px);
+  list-style: none;
+}
+
+/* ── Карточка события ──────────────────────────────────── */
+
+.event-card {
+  padding: 8px 8px clamp(14px, 1.4vw, 22px);
+  border: 1px solid var(--color-line);
+  border-radius: clamp(12px, 1.1vw, 20px);
+  background: #fff;
+  box-shadow: 0 14px 34px rgb(16 24 40 / 6%);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.event-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgb(16 24 40 / 12%);
+}
+
+.event-card__poster {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(8px, 0.8vw, 14px);
+  object-fit: cover;
+}
+
+.event-card__body {
+  padding: clamp(12px, 1.2vw, 20px) clamp(10px, 0.9vw, 16px) 0;
+}
+
+.event-card__title {
+  font-size: clamp(19px, 1.55vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.event-card__meta {
+  display: grid;
+  gap: 4px;
+  margin-top: clamp(10px, 1vw, 16px);
+  color: var(--color-muted);
+  font-size: clamp(12px, 0.85vw, 15px);
+  line-height: 1.5;
+}
+
+/* ── Мобильная версия ──────────────────────────────────── */
+
+@media (max-width: 860px) {
+  /* Заголовок уходит в поток: поверх маленького баннера он наезжает на ноутбук. */
+  .home__title {
+    position: static;
+    width: auto;
+    padding: clamp(12px, 3vw, 20px) 16px 0;
+    font-size: clamp(30px, 9vw, 46px);
+    white-space: normal;
+    transform: none;
+  }
+
+  .home__hero-bottom {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+    margin-top: 8px;
+  }
+
+  .home__pill,
+  .home__pill--action {
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .home__dots {
+    order: -1;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+
+  /* minmax(0, 1fr), иначе постер с intrinsic-шириной 720px растягивает колонку. */
+  .home__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/Stepa/Desktop/TeamFinderFront/src/pages/NotFound/NotFound.css">.not-found {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 96px 24px;
+  text-align: center;
+}
+
+.not-found__code {
+  font-size: 88px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--color-accent);
+}
+
+.not-found__text {
+  color: var(--color-muted);
+}
+
+.not-found__link {
+  margin-top: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.not-found__link:hover {
+  background: var(--color-accent-hover);
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/Stepa/Desktop/TeamFinderFront/src/App.css">.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/Stepa/Desktop/TeamFinderFront/src/index.css">:root {
+  /* Бренд */
+  --color-blue: #0039c7;
+  --color-lime: #cdf22b;
+  --color-ink: #0b0b0f;
+
+  /* Нейтральные */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #101828;
+  --color-muted: #6b7280;
+  --color-line: #e7eaf0;
+
+  /* Акцент (используется на внутренних страницах) */
+  --color-accent: var(--color-blue);
+  --color-accent-hover: #0030a8;
+
+  font-family: Montserrat, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+</style></head>
+  <body style="margin: 0">
+    <div id="root"><div class="app"><main class="home"><header class="home__header"><a class="home__logo" href="/">Drill Flex</a><button class="home__avatar" type="button" aria-label="Профиль"></button></header><section class="home__hero"><h1 class="home__title">О! Хакатон</h1><img class="home__art" alt="" aria-hidden="true" src="/src/pages/Home/images/Banner.svg?t=1794309520321"><div class="home__hero-bottom"><span class="home__pill">23 — 30 октября</span><div class="home__dots" aria-hidden="true"><span class="home__dot home__dot--active"></span><span class="home__dot"></span><span class="home__dot"></span></div><a class="home__pill home__pill--action" href="#events">К событию</a></div></section><section class="home__events" id="events"><h2 class="home__events-title">Все события</h2><p class="home__month">ноябрь 2026</p><ul class="home__grid"><li class="event-card"><img class="event-card__poster" alt="" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDA1IiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQwNSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLQnNC+0YLQvtGA0LjQutCwOiDQutC+0LQg0LTQstC40LbQtdC90LjRjyI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im1vdG9waWthLWJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzA3NUU0NSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjMEU4QzYzIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxREIzODMiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJtb3RvcGlrYS1nbG93IiBjeD0iMC43OCIgY3k9IjAuMyIgcj0iMC42NSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzdDRkZDRSIgc3RvcC1vcGFjaXR5PSIwLjUiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdDRkZDRSIgc3RvcC1vcGFjaXR5PSIwIiAvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDA1IiBmaWxsPSJ1cmwoI21vdG9waWthLWJnKSIgLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQwNSIgZmlsbD0idXJsKCNtb3RvcGlrYS1nbG93KSIgLz4KCiAgPGcgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC4xIj4KICAgIDxwYXRoIGQ9Ik03MiAwdjQwNU0xNDQgMHY0MDVNMjE2IDB2NDA1TTI4OCAwdjQwNU0zNjAgMHY0MDVNNDMyIDB2NDA1TTUwNCAwdjQwNU01NzYgMHY0MDVNNjQ4IDB2NDA1IiAvPgogICAgPHBhdGggZD0iTTAgNjhoNzIwTTAgMTM2aDcyME0wIDIwNGg3MjBNMCAyNzJoNzIwTTAgMzQwaDcyMCIgLz4KICA8L2c+CgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U5RkZGNyIgc3Ryb2tlLW9wYWNpdHk9IjAuNTUiIHN0cm9rZS13aWR0aD0iMiI+CiAgICA8Y2lyY2xlIGN4PSI2MDYiIGN5PSIxNDAiIHI9IjM0IiAvPgogICAgPGNpcmNsZSBjeD0iNjQ2IiBjeT0iMjA0IiByPSIyNiIgLz4KICAgIDxjaXJjbGUgY3g9IjU4MiIgY3k9IjIyNiIgcj0iMjIiIC8+CiAgICA8cGF0aCBkPSJNNTIwIDMwMmMzOC0zNCA2Ni01MiAxMTYtNjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICAgIDxwYXRoIGQ9Ik01NTYgMTc2YzEwLTIyIDI4LTM0IDUwLTM0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNiIgLz4KICA8L2c+CgogIDx0ZXh0IHg9IjQ4IiB5PSI3MiIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIiBsZXR0ZXItc3BhY2luZz0iMS4yIj7QnNCe0KLQntCg0JjQmtCQIMK3INCe0KDQk9CQ0J3QmNCX0JDQotCe0KA8L3RleHQ+CiAgPHRleHQgeD0iNjcyIiB5PSI3MiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0U5RkZGNyIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj4yOCDQvtC60YLRj9Cx0YDRjyDigJQgMTgg0L3QvtGP0LHRgNGPPC90ZXh0PgoKICA8dGV4dCB4PSI0OCIgeT0iMTU4IiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iTW9udHNlcnJhdCwgU2Vnb2UgVUksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMC41Ij7QnNCe0KLQntCg0JjQmtCQOjwvdGV4dD4KICA8dGV4dCB4PSI0OCIgeT0iMjA0IiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iTW9udHNlcnJhdCwgU2Vnb2UgVUksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMC41Ij7QmtCe0JQg0JTQktCY0JbQldCd0JjQrzwvdGV4dD4KCiAgPHRleHQgeD0iNDgiIHk9IjI0MCIgZmlsbD0iI0Q3RkZGMSIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj7QoNCw0LfRgNCw0LHQvtGC0LDQuSDQstC10LEt0YLRgNC10L3QsNC20ZHRgCDQtNC70Y8g0YPQv9GA0LDQstC70LXQvdC40Y88L3RleHQ+CiAgPHRleHQgeD0iNDgiIHk9IjI1OCIgZmlsbD0iI0Q3RkZGMSIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj7QsdC40L7QvdC40YfQtdGB0LrQuNC8INC/0YDQvtGC0LXQt9C+0Lw8L3RleHQ+CgogIDxyZWN0IHg9IjQ4IiB5PSIyOTYiIHdpZHRoPSIyNjgiIGhlaWdodD0iNDIiIHJ4PSIyMSIgZmlsbD0iI0NERjIyQiIgLz4KICA8dGV4dCB4PSIxODIiIHk9IjMyMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzBCMEIwRiIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj7Qn9GA0LjQt9C+0LLQvtC5INGE0L7QvdC0IDEgMDAwIDAwMCDigr08L3RleHQ+Cjwvc3ZnPgo="><div class="event-card__body"><h3 class="event-card__title">Yandex Cup 2026</h3><div class="event-card__meta"><span>Регистрация: 17 августа — 17 октября</span><span>Мероприятие: 23 октября — 30 октября</span><span>Команда: 1 — 5 человек</span></div></div></li><li class="event-card"><img class="event-card__poster" alt="" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDA1IiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQwNSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJVF9PTkU6INC80LXQttC00YMg0LrQvtC00L7QvCDQuCDQv9GA0L7QtNC+0LwiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJpdG9uZS1iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMC40IiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0Y1RjlGQyIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRENFNkYwIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaXRvbmUtdHJpIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0I0RTgyRiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzlDMTBGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iaXRvbmUtYmFsbCIgY3g9IjAuMzUiIGN5PSIwLjMiIHI9IjAuNzUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0MzRDBERSIgLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgoKICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQwNSIgZmlsbD0idXJsKCNpdG9uZS1iZykiIC8+CgogIDxnIG9wYWNpdHk9IjAuOSI+CiAgICA8Y2lyY2xlIGN4PSI2MTIiIGN5PSI1MiIgcj0iMjYiIGZpbGw9InVybCgjaXRvbmUtYmFsbCkiIC8+CiAgICA8Y2lyY2xlIGN4PSI5NSIgY3k9IjM0OCIgcj0iMTgiIGZpbGw9InVybCgjaXRvbmUtYmFsbCkiIG9wYWNpdHk9IjAuOCIgLz4KICA8L2c+CgogIDxwb2x5Z29uIHBvaW50cz0iNTUyLDMzMCA0NzAsMTUwIDY0MCwxNTAiIGZpbGw9InVybCgjaXRvbmUtdHJpKSIgb3BhY2l0eT0iMC45MiIgLz4KICA8Y2lyY2xlIGN4PSI1NDgiIGN5PSIyNDAiIHI9IjE4IiBmaWxsPSJ1cmwoI2l0b25lLWJhbGwpIiAvPgoKICA8dGV4dCB4PSI0OCIgeT0iNjgiIGZpbGw9IiM1QTZCN0IiIGZvbnQtZmFtaWx5PSJNb250c2VycmF0LCBTZWdvZSBVSSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCI+NSDQvdC+0Y/QsdGA0Y8sIDE4OjAwPC90ZXh0PgoKICA8dGV4dCB4PSI0OCIgeT0iMTcyIiBmaWxsPSIjMEIwQjBGIiBmb250LWZhbWlseT0iTW9udHNlcnJhdCwgU2Vnb2UgVUksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTYiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMiI+SVRfT05FPC90ZXh0PgogIDx0ZXh0IHg9IjQ4IiB5PSIyMTIiIGZpbGw9IiMzRDRDNUEiIGZvbnQtZmFtaWx5PSJNb250c2VycmF0LCBTZWdvZSBVSSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjUwMCI+0JzQtdC20LTRgyDQutC+0LTQvtC8INC4INC/0YDQvtC00L7QvDwvdGV4dD4KCiAgPHRleHQgeD0iNDgiIHk9IjMwMCIgZmlsbD0iIzVBNkI3QiIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj7QnNC40YLQsNC/INC+INGA0LXQsNC70YzQvdC+0Lwg0L7Qv9GL0YLQtSBEZXZPcHMt0LjQvdC20LXQvdC10YDQvtCyPC90ZXh0Pgo8L3N2Zz4K"><div class="event-card__body"><h3 class="event-card__title">Yandex Cup 2026</h3><div class="event-card__meta"><span>Регистрация: 17 августа — 17 октября</span><span>Мероприятие: 23 октября — 30 октября</span><span>Команда: 1 — 5 человек</span></div></div></li><li class="event-card"><img class="event-card__poster" alt="" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDA1IiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQwNSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJVF9PTkU6INC80LXQttC00YMg0LrQvtC00L7QvCDQuCDQv9GA0L7QtNC+0LwiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJpdG9uZS1iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMC40IiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0Y1RjlGQyIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRENFNkYwIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaXRvbmUtdHJpIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0I0RTgyRiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzlDMTBGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iaXRvbmUtYmFsbCIgY3g9IjAuMzUiIGN5PSIwLjMiIHI9IjAuNzUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0MzRDBERSIgLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgoKICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQwNSIgZmlsbD0idXJsKCNpdG9uZS1iZykiIC8+CgogIDxnIG9wYWNpdHk9IjAuOSI+CiAgICA8Y2lyY2xlIGN4PSI2MTIiIGN5PSI1MiIgcj0iMjYiIGZpbGw9InVybCgjaXRvbmUtYmFsbCkiIC8+CiAgICA8Y2lyY2xlIGN4PSI5NSIgY3k9IjM0OCIgcj0iMTgiIGZpbGw9InVybCgjaXRvbmUtYmFsbCkiIG9wYWNpdHk9IjAuOCIgLz4KICA8L2c+CgogIDxwb2x5Z29uIHBvaW50cz0iNTUyLDMzMCA0NzAsMTUwIDY0MCwxNTAiIGZpbGw9InVybCgjaXRvbmUtdHJpKSIgb3BhY2l0eT0iMC45MiIgLz4KICA8Y2lyY2xlIGN4PSI1NDgiIGN5PSIyNDAiIHI9IjE4IiBmaWxsPSJ1cmwoI2l0b25lLWJhbGwpIiAvPgoKICA8dGV4dCB4PSI0OCIgeT0iNjgiIGZpbGw9IiM1QTZCN0IiIGZvbnQtZmFtaWx5PSJNb250c2VycmF0LCBTZWdvZSBVSSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCI+NSDQvdC+0Y/QsdGA0Y8sIDE4OjAwPC90ZXh0PgoKICA8dGV4dCB4PSI0OCIgeT0iMTcyIiBmaWxsPSIjMEIwQjBGIiBmb250LWZhbWlseT0iTW9udHNlcnJhdCwgU2Vnb2UgVUksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTYiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMiI+SVRfT05FPC90ZXh0PgogIDx0ZXh0IHg9IjQ4IiB5PSIyMTIiIGZpbGw9IiMzRDRDNUEiIGZvbnQtZmFtaWx5PSJNb250c2VycmF0LCBTZWdvZSBVSSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjUwMCI+0JzQtdC20LTRgyDQutC+0LTQvtC8INC4INC/0YDQvtC00L7QvDwvdGV4dD4KCiAgPHRleHQgeD0iNDgiIHk9IjMwMCIgZmlsbD0iIzVBNkI3QiIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj7QnNC40YLQsNC/INC+INGA0LXQsNC70YzQvdC+0Lwg0L7Qv9GL0YLQtSBEZXZPcHMt0LjQvdC20LXQvdC10YDQvtCyPC90ZXh0Pgo8L3N2Zz4K"><div class="event-card__body"><h3 class="event-card__title">Yandex Cup 2026</h3><div class="event-card__meta"><span>Регистрация: 17 августа — 17 октября</span><span>Мероприятие: 23 октября — 30 октября</span><span>Команда: 1 — 5 человек</span></div></div></li><li class="event-card"><img class="event-card__poster" alt="" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDA1IiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQwNSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLQnNC+0YLQvtGA0LjQutCwOiDQutC+0LQg0LTQstC40LbQtdC90LjRjyI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im1vdG9waWthLWJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzA3NUU0NSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjMEU4QzYzIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxREIzODMiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJtb3RvcGlrYS1nbG93IiBjeD0iMC43OCIgY3k9IjAuMyIgcj0iMC42NSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzdDRkZDRSIgc3RvcC1vcGFjaXR5PSIwLjUiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdDRkZDRSIgc3RvcC1vcGFjaXR5PSIwIiAvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDA1IiBmaWxsPSJ1cmwoI21vdG9waWthLWJnKSIgLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQwNSIgZmlsbD0idXJsKCNtb3RvcGlrYS1nbG93KSIgLz4KCiAgPGcgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC4xIj4KICAgIDxwYXRoIGQ9Ik03MiAwdjQwNU0xNDQgMHY0MDVNMjE2IDB2NDA1TTI4OCAwdjQwNU0zNjAgMHY0MDVNNDMyIDB2NDA1TTUwNCAwdjQwNU01NzYgMHY0MDVNNjQ4IDB2NDA1IiAvPgogICAgPHBhdGggZD0iTTAgNjhoNzIwTTAgMTM2aDcyME0wIDIwNGg3MjBNMCAyNzJoNzIwTTAgMzQwaDcyMCIgLz4KICA8L2c+CgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U5RkZGNyIgc3Ryb2tlLW9wYWNpdHk9IjAuNTUiIHN0cm9rZS13aWR0aD0iMiI+CiAgICA8Y2lyY2xlIGN4PSI2MDYiIGN5PSIxNDAiIHI9IjM0IiAvPgogICAgPGNpcmNsZSBjeD0iNjQ2IiBjeT0iMjA0IiByPSIyNiIgLz4KICAgIDxjaXJjbGUgY3g9IjU4MiIgY3k9IjIyNiIgcj0iMjIiIC8+CiAgICA8cGF0aCBkPSJNNTIwIDMwMmMzOC0zNCA2Ni01MiAxMTYtNjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICAgIDxwYXRoIGQ9Ik01NTYgMTc2YzEwLTIyIDI4LTM0IDUwLTM0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNiIgLz4KICA8L2c+CgogIDx0ZXh0IHg9IjQ4IiB5PSI3MiIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIiBsZXR0ZXItc3BhY2luZz0iMS4yIj7QnNCe0KLQntCg0JjQmtCQIMK3INCe0KDQk9CQ0J3QmNCX0JDQotCe0KA8L3RleHQ+CiAgPHRleHQgeD0iNjcyIiB5PSI3MiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0U5RkZGNyIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj4yOCDQvtC60YLRj9Cx0YDRjyDigJQgMTgg0L3QvtGP0LHRgNGPPC90ZXh0PgoKICA8dGV4dCB4PSI0OCIgeT0iMTU4IiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iTW9udHNlcnJhdCwgU2Vnb2UgVUksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMC41Ij7QnNCe0KLQntCg0JjQmtCQOjwvdGV4dD4KICA8dGV4dCB4PSI0OCIgeT0iMjA0IiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iTW9udHNlcnJhdCwgU2Vnb2UgVUksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMC41Ij7QmtCe0JQg0JTQktCY0JbQldCd0JjQrzwvdGV4dD4KCiAgPHRleHQgeD0iNDgiIHk9IjI0MCIgZmlsbD0iI0Q3RkZGMSIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj7QoNCw0LfRgNCw0LHQvtGC0LDQuSDQstC10LEt0YLRgNC10L3QsNC20ZHRgCDQtNC70Y8g0YPQv9GA0LDQstC70LXQvdC40Y88L3RleHQ+CiAgPHRleHQgeD0iNDgiIHk9IjI1OCIgZmlsbD0iI0Q3RkZGMSIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj7QsdC40L7QvdC40YfQtdGB0LrQuNC8INC/0YDQvtGC0LXQt9C+0Lw8L3RleHQ+CgogIDxyZWN0IHg9IjQ4IiB5PSIyOTYiIHdpZHRoPSIyNjgiIGhlaWdodD0iNDIiIHJ4PSIyMSIgZmlsbD0iI0NERjIyQiIgLz4KICA8dGV4dCB4PSIxODIiIHk9IjMyMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzBCMEIwRiIgZm9udC1mYW1pbHk9Ik1vbnRzZXJyYXQsIFNlZ29lIFVJLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj7Qn9GA0LjQt9C+0LLQvtC5INGE0L7QvdC0IDEgMDAwIDAwMCDigr08L3RleHQ+Cjwvc3ZnPgo="><div class="event-card__body"><h3 class="event-card__title">Yandex Cup 2026</h3><div class="event-card__meta"><span>Регистрация: 17 августа — 17 октября</span><span>Мероприятие: 23 октября — 30 октября</span><span>Команда: 1 — 5 человек</span></div></div></li></ul></section></main></div></div>
+    <pre id="out" style="position: fixed; top: 0; left: 0; z-index: 9999; background: #fff; font: 12px monospace">{"win":492,"docScrollW":477,"grid":{"l":0,"w":477,"h":1487,"ar":"auto","fit":"fill"},"card":{"l":38,"w":400,"h":352,"ar":"auto","fit":"fill"},"poster":{"l":47,"w":382,"h":215,"ar":"16 / 9","fit":"cover"}}</pre>
+    <script type="module" src="/debug.html?html-proxy&amp;index=0.js"></script>
+  
+
+</body></html>

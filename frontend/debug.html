@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>debug</title>
+  </head>
+  <body style="margin: 0">
+    <div id="root"></div>
+    <pre id="out" style="position: fixed; top: 0; left: 0; z-index: 9999; background: #fff; font: 12px monospace"></pre>
+    <script type="module">
+      import { createElement } from 'react'
+      import { createRoot } from 'react-dom/client'
+      import { MemoryRouter } from 'react-router-dom'
+      import App from './src/App.jsx'
+      import './src/index.css'
+
+      createRoot(document.getElementById('root')).render(
+        createElement(MemoryRouter, { initialEntries: ['/'] }, createElement(App)),
+      )
+
+      setTimeout(() => {
+        const box = (sel) => {
+          const el = document.querySelector(sel)
+          if (!el) return null
+          const r = el.getBoundingClientRect()
+          const cs = getComputedStyle(el)
+          return {
+            l: Math.round(r.left),
+            w: Math.round(r.width),
+            h: Math.round(r.height),
+            ar: cs.aspectRatio,
+            fit: cs.objectFit,
+          }
+        }
+        document.getElementById('out').textContent = JSON.stringify({
+          win: innerWidth,
+          docScrollW: document.documentElement.scrollWidth,
+          grid: box('.home__grid'),
+          card: box('.event-card'),
+          poster: box('.event-card__poster'),
+        })
+      }, 1500)
+    </script>
+  </body>
+</html>
