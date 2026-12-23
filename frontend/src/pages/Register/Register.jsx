@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import banner from '../Home/images/Banner.svg'
-import { errorMessage } from '../../api/client.js'
+import { errorMessage, mediaUrl } from '../../api/client.js'
 import { ensureEventRegistration } from '../../api/events.js'
 import { createTeam } from '../../api/teams.js'
 import { useAuth } from '../../auth/useAuth.js'
@@ -36,7 +36,7 @@ function Register() {
       <main className="register-page">
         <header className="register-page__header">
           <Link className="register-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="register-page__avatar" />
         </header>
@@ -50,7 +50,7 @@ function Register() {
       <main className="register-page">
         <header className="register-page__header">
           <Link className="register-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="register-page__avatar" />
         </header>
@@ -85,7 +85,7 @@ function Register() {
       <main className="register-page">
         <header className="register-page__header">
           <Link className="register-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="register-page__avatar" />
         </header>
@@ -109,6 +109,7 @@ function Register() {
       ? registrationState.registration
       : (current.my_registration ?? null)
   const themeColor = eventThemeColor(current.theme_color)
+  const heroBanner = mediaUrl(current.banner_url) || banner
   const maxRoles = Math.max(0, current.max_team_size - 1)
 
   const toggleRole = (role) => {
@@ -205,14 +206,14 @@ function Register() {
     >
       <header className="register-page__header">
         <Link className="register-page__logo" to="/">
-          Drill Flex
+          TeamFinder
         </Link>
         <UserAvatar className="register-page__avatar" />
       </header>
 
       <section className="register-page__hero">
         <h1 className="register-page__hero-title">{current.title}</h1>
-        <img className="register-page__art" src={banner} alt="" aria-hidden="true" />
+        <img className="register-page__art" src={heroBanner} alt="" aria-hidden="true" />
       </section>
 
       <section className="register-page__content">

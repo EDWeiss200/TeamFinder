@@ -51,6 +51,13 @@ class InvalidStateError(DomainError):
         super().__init__(message)
 
 
+class ConflictError(InvalidStateError):
+    """Конфликт состояния сущности, соответствующий HTTP 409."""
+
+    def __init__(self, message: str = "Операция конфликтует с текущим состоянием"):
+        super().__init__(message)
+
+
 class UnprocessableEntityError(InvalidStateError):
     """Доменная ошибка валидации входных данных, соответствующая HTTP 422."""
 
@@ -67,7 +74,7 @@ class IncompleteTeamError(DomainError):
     ):
         super().__init__(message)
 
-        
+
 class RegistrationClosedError(InvalidStateError):
     """Регистрация на мероприятие закрыта (соответствует HTTP 409 Conflict)."""
 

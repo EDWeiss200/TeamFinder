@@ -172,7 +172,9 @@ def make_team(event: Event, captain: User, **overrides: Any) -> Team:
     return team
 
 
-def make_team_request(event: Event, team: Team, user: User, **overrides: Any) -> TeamRequest:
+def make_team_request(
+    event: Event, team: Team, user: User, **overrides: Any
+) -> TeamRequest:
     """Создает объект TeamRequest в памяти."""
     now = datetime.now(timezone.utc)
     defaults = {

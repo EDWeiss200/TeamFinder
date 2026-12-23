@@ -141,6 +141,7 @@ class EventServices:
         self,
         identifier: str,
         current_user_id: Optional[uuid.UUID] = None,
+        is_superuser: bool = False,
     ) -> dict:
         """Получить детальную информацию о мероприятии."""
         async with self.uow:
@@ -148,7 +149,11 @@ class EventServices:
             if not event:
                 raise EntityNotFoundError(f"Мероприятие '{identifier}' не найдено")
 
-            if event.status == EventStatus.DRAFT and current_user_id != event.organizer_id:
+            if (
+                event.status == EventStatus.DRAFT
+                and current_user_id != event.organizer_id
+                and not is_superuser
+            ):
                 raise EntityNotFoundError(f"Мероприятие '{identifier}' не найдено")
 
             await self._apply_lazy_status_transitions(event)

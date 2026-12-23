@@ -150,6 +150,46 @@ export function errorMessage(error, fallback = 'Не удалось выполн
   return STATUS_MESSAGES[error.status] || fallback
 }
 
+/**
+ * Скачать бинарный файл с бэкенда (например, Excel-отчет организатора).
+ * Возвращает { blob, filename }.
+ * @param {string} path путь без /api/v1
+ */
+export async function downloadFile(path) {
+  let response
+
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      headers: { Accept: '*/*' },
+      credentials: 'include',
+    })
+  } catch {
+    throw new ApiError(0, 'NETWORK')
+  }
+
+  if (!response.ok) {
+    const text = await response.text()
+    let data = null
+
+    if (text) {
+      try {
+        data = JSON.parse(text)
+      } catch {
+        data = text
+      }
+    }
+
+    const detail = data && typeof data === 'object' ? (data.detail ?? data) : data
+    throw new ApiError(response.status, detail)
+  }
+
+  const blob = await response.blob()
+  const disposition = response.headers.get('Content-Disposition') || ''
+  const match = disposition.match(/filename="?([^";]+)"?/i)
+
+  return { blob, filename: match?.[1] || 'download.bin' }
+}
+
 /** Абсолютный адрес медиафайла из поля вида "/static/uploads/....webp". */
 export function mediaUrl(url) {
   if (!url) return null

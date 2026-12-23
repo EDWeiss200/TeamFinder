@@ -37,6 +37,23 @@ async def test_lazy_transition_registration_to_team_lock(fake_uow: FakeUnitOfWor
     assert fake_uow.committed is True
 
 
+async def test_get_event_detail_allows_superuser_to_view_draft(
+    fake_uow: FakeUnitOfWork,
+):
+    """Супер-администратор может открыть черновик чужого организатора."""
+    event = make_event(status=EventStatus.DRAFT)
+    fake_uow.events.get_by_id_or_invite_code.return_value = event
+
+    service = EventServices(fake_uow)
+    res = await service.get_event_detail(
+        identifier=str(event.id),
+        current_user_id=uuid.uuid4(),
+        is_superuser=True,
+    )
+
+    assert res["event"] is event
+
+
 async def test_lazy_transition_submission_to_finished(fake_uow: FakeUnitOfWork):
     """Если submission_deadline в прошлом, статус SUBMISSION автоматически переходит в FINISHED."""
     past = datetime.now(timezone.utc) - timedelta(minutes=10)

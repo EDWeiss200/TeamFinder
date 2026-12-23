@@ -6,7 +6,7 @@ function AuthLayout({ title, children }) {
     <main className="auth-page">
       <header className="auth-page__header">
         <Link className="auth-page__logo" to="/">
-          Drill Flex
+          TeamFinder
         </Link>
       </header>
 

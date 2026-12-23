@@ -1,6 +1,7 @@
 # Файл: backend/tests/test_bot.py
 """Модульные тесты Telegram-бота и слоя фоновых задач (Фаза 6)."""
 
+import socket
 import uuid
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -24,8 +25,10 @@ from bot.sender import broadcast_messages, send_telegram_message
 from models.enums import TeamRequestStatus, TeamRequestType
 from tasks.dispatcher import TaskDispatcher
 from tasks.notifications import (
+    format_broadcast_message,
     format_candidate_card,
     send_apply_notification,
+    send_broadcast_notification,
     send_kicked_notification,
     send_new_captain_notification,
 )
@@ -106,6 +109,41 @@ async def test_broadcast_messages_sends_only_to_active_bot_users(
 
     assert stats == {"sent": 1, "failed": 0}
     mock_bot.send_message.assert_awaited_once()
+
+
+def test_format_broadcast_message_includes_organizer_and_event_title():
+    """Рассылка содержит название хакатона и пометку, что пишет организатор."""
+    text = format_broadcast_message(
+        "Старт <через> 15 & минут",
+        event_title="О! Хакатон <2026>",
+    )
+
+    assert (
+        text.split("\n\n")[0]
+        == "📢 <b>Сообщение от организатора хакатона «О! Хакатон &lt;2026&gt;»</b>"
+    )
+    assert text.endswith("Старт &lt;через&gt; 15 &amp; минут")
+
+
+async def test_send_broadcast_notification_formats_text_with_event_title():
+    """Фоновая рассылка отправляет получателям оформленный текст с названием хакатона."""
+    active = make_user(telegram_id=333, is_bot_active=True)
+    broadcast_mock = AsyncMock(return_value={"sent": 1, "failed": 0})
+
+    with patch("tasks.notifications.broadcast_messages", broadcast_mock):
+        stats = await send_broadcast_notification(
+            [active],
+            "Чекпоинт через 15 минут",
+            event_title="Летний хакатон",
+        )
+
+    assert stats == {"sent": 1, "failed": 0}
+    broadcast_mock.assert_awaited_once()
+    sent_users = broadcast_mock.await_args.kwargs["users"]
+    sent_text = broadcast_mock.await_args.kwargs["text"]
+    assert [u.id for u in sent_users] == [active.id]
+    assert "от организатора хакатона «Летний хакатон»" in sent_text
+    assert "Чекпоинт через 15 минут" in sent_text
 
 
 async def test_bot_cmd_start_bind_token_success():
@@ -362,5 +400,41 @@ async def test_get_bot_uses_proxy_session_when_configured(monkeypatch):
     bot = bot_sender.get_bot()
 
     assert bot is not None
+    assert bot.session._proxy == "http://127.0.0.1:2080"
+    await bot.session.close()
+
+
+async def test_get_bot_uses_static_ip_session_when_configured(monkeypatch):
+    """При заданном BOT_API_IP сессия бота резолвит api.telegram.org в этот IP."""
+    monkeypatch.setattr(bot_sender, "_bot_instance", None)
+    monkeypatch.setattr(bot_sender, "BOT_TOKEN", "123456:TEST_TOKEN")
+    monkeypatch.setattr(bot_sender, "BOT_PROXY_URL", "")
+    monkeypatch.setattr(bot_sender, "BOT_API_IP", "149.154.167.220")
+
+    bot = bot_sender.get_bot()
+
+    assert bot is not None
+    assert isinstance(bot.session, bot_sender._StaticIPSession)
+    resolver = bot.session._connector_init["resolver"]
+    assert isinstance(resolver, bot_sender._StaticIPResolver)
+    results = await resolver.resolve("api.telegram.org", 443, socket.AF_INET)
+    assert len(results) == 1
+    assert results[0]["host"] == "149.154.167.220"
+    assert results[0]["port"] == 443
+    await bot.session.close()
+
+
+async def test_get_bot_prefers_proxy_over_static_ip(monkeypatch):
+    """Прокси имеет приоритет над BOT_API_IP."""
+    monkeypatch.setattr(bot_sender, "_bot_instance", None)
+    monkeypatch.setattr(bot_sender, "BOT_TOKEN", "123456:TEST_TOKEN")
+    monkeypatch.setattr(bot_sender, "BOT_PROXY_URL", "http://127.0.0.1:2080")
+    monkeypatch.setattr(bot_sender, "BOT_API_IP", "149.154.167.220")
+
+    bot = bot_sender.get_bot()
+
+    assert bot is not None
+    assert isinstance(bot.session, bot_sender.AiohttpSession)
+    assert not isinstance(bot.session, bot_sender._StaticIPSession)
     assert bot.session._proxy == "http://127.0.0.1:2080"
     await bot.session.close()

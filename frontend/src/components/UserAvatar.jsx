@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { mediaUrl } from '../api/client.js'
 import { useAuth } from '../auth/useAuth.js'
+import { isOrganizer, roleLabel } from '../lib/roles.js'
 import './UserAvatar.css'
 
 function UserAvatar({ className = '' }) {
@@ -62,19 +63,29 @@ function UserAvatar({ className = '' }) {
         <div className="user-avatar__menu">
           <p className="user-avatar__name">{displayName}</p>
           <p className="user-avatar__email">{user.email}</p>
+          <p className="user-avatar__role">{roleLabel(user)}</p>
 
           <Link className="user-avatar__menu-link" to="/profile" onClick={() => setOpen(false)}>
             Мой профиль
           </Link>
 
-          {(user.role === 'organizer' || user.role === 'admin' || user.is_superuser) && (
-            <Link
-              className="user-avatar__menu-link"
-              to="/organizer/events/new"
-              onClick={() => setOpen(false)}
-            >
-              Создать мероприятие
-            </Link>
+          {isOrganizer(user) && (
+            <>
+              <Link
+                className="user-avatar__menu-link"
+                to="/organizer"
+                onClick={() => setOpen(false)}
+              >
+                Панель организатора
+              </Link>
+              <Link
+                className="user-avatar__menu-link"
+                to="/organizer/events/new"
+                onClick={() => setOpen(false)}
+              >
+                Создать хакатон
+              </Link>
+            </>
           )}
 
           <button className="user-avatar__logout" type="button" onClick={handleLogout}>

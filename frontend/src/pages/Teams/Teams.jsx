@@ -372,7 +372,7 @@ function Teams() {
       <main className="teams-page">
         <header className="teams-page__header">
           <Link className="teams-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="teams-page__avatar" />
         </header>
@@ -386,7 +386,7 @@ function Teams() {
       <main className="teams-page">
         <header className="teams-page__header">
           <Link className="teams-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="teams-page__avatar" />
         </header>
@@ -421,7 +421,7 @@ function Teams() {
       <main className="teams-page">
         <header className="teams-page__header">
           <Link className="teams-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="teams-page__avatar" />
         </header>
@@ -445,6 +445,7 @@ function Teams() {
   }
 
   const themeColor = eventThemeColor(event.theme_color)
+  const heroBanner = mediaUrl(event.banner_url) || banner
   const hasActiveFilters = Boolean(query.trim() || roleFilter || freeSlotsOnly)
 
   return (
@@ -454,14 +455,14 @@ function Teams() {
     >
       <header className="teams-page__header">
         <Link className="teams-page__logo" to="/">
-          Drill Flex
+          TeamFinder
         </Link>
         <UserAvatar className="teams-page__avatar" />
       </header>
 
       <section className="teams-page__hero">
         <h1 className="teams-page__hero-title">{event.title}</h1>
-        <img className="teams-page__art" src={banner} alt="" aria-hidden="true" />
+        <img className="teams-page__art" src={heroBanner} alt="" aria-hidden="true" />
       </section>
 
       <section className="teams-page__content">

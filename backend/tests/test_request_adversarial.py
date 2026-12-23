@@ -1,7 +1,6 @@
 # Файл: backend/tests/test_request_adversarial.py
 """Каверзные (adversarial) тесты для Фазы 5: пайплайн заявок, anti-collision, овербукинг и rate-limiting."""
 
-import uuid
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock
 
@@ -17,7 +16,7 @@ from models.enums import (
     TeamRequestStatus,
     TeamRequestType,
 )
-from schemas.team import TeamApplicationCreate, TeamInviteCreate
+from schemas.team import TeamApplicationCreate
 from services.team_services import TeamServices
 from tests.conftest import (
     FakeUnitOfWork,
@@ -154,7 +153,9 @@ async def test_adv_req_lazy_deadline_blocks_user_confirm_and_cancels_requests(
         await service.user_confirm_request(request_id=req.id, user_id=student.id)
 
     assert event.status == EventStatus.TEAM_LOCK
-    fake_uow.requests.cancel_all_event_pending_requests.assert_awaited_once_with(event.id)
+    fake_uow.requests.cancel_all_event_pending_requests.assert_awaited_once_with(
+        event.id
+    )
 
 
 # ------------------------------------------------------------------
@@ -245,9 +246,7 @@ async def test_adv_req_user_confirm_respects_shrunk_event_max_team_size(
     student = make_user()
     team = make_team(event, captain, max_members=5)
     reg = make_registration(student, event)
-    req = make_team_request(
-        event, team, student, status=TeamRequestStatus.PENDING_USER
-    )
+    req = make_team_request(event, team, student, status=TeamRequestStatus.PENDING_USER)
 
     fake_uow.requests.get_by_id_for_update.return_value = req
     fake_uow.teams.get_by_id_for_update.return_value = team
@@ -338,7 +337,9 @@ async def test_adv_req_rate_limit_apply_is_per_user_and_returns_429(
         statuses_user_1.append(res.status_code)
 
     assert statuses_user_1[:20] == [200] * 20
-    assert statuses_user_1[20] == 429, "21-й запрос от одного пользователя должен вернуть 429 Too Many Requests"
+    assert statuses_user_1[20] == 429, (
+        "21-й запрос от одного пользователя должен вернуть 429 Too Many Requests"
+    )
 
     # 2. Пользователь 2 с того же самого IP отправляет свой 1-й запрос — он НЕ должен блокироваться!
     app.dependency_overrides[current_user] = lambda: user_2
@@ -373,4 +374,3 @@ async def test_adv_req_login_rate_limited_to_10_per_minute(
 
     assert statuses[:10] == [400] * 10
     assert statuses[10] == 429
-    

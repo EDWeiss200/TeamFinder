@@ -201,7 +201,7 @@ function Profile() {
       <main className="profile-page">
         <header className="profile-page__header">
           <Link className="profile-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="profile-page__avatar" />
         </header>
@@ -238,7 +238,7 @@ function Profile() {
     <main className="profile-page">
       <header className="profile-page__header">
         <Link className="profile-page__logo" to="/">
-          Drill Flex
+          TeamFinder
         </Link>
         <UserAvatar className="profile-page__avatar" />
       </header>

@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 
 from utils.exceptions import (
     AlreadyInTeamError,
+    ConflictError,
     DeadlinePassedError,
     DomainError,
     EntityNotFoundError,
@@ -47,7 +48,6 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=status.HTTP_409_CONFLICT,
             content={"detail": exc.message},
         )
- 
 
     @app.exception_handler(DeadlinePassedError)
     async def deadline_passed_handler(request: Request, exc: DeadlinePassedError):
@@ -60,6 +60,13 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def incomplete_team_handler(request: Request, exc: IncompleteTeamError):
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
+            content={"detail": exc.message},
+        )
+
+    @app.exception_handler(ConflictError)
+    async def conflict_handler(request: Request, exc: ConflictError):
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
             content={"detail": exc.message},
         )
 
@@ -85,7 +92,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=status.HTTP_400_BAD_REQUEST,
             content={"detail": exc.message},
         )
-    
+
     @app.exception_handler(RegistrationClosedError)
     async def registration_closed_handler(
         request: Request, exc: RegistrationClosedError

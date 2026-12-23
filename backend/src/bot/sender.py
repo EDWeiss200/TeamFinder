@@ -2,8 +2,11 @@
 
 import asyncio
 import logging
-from typing import Iterable, Optional
+import socket
+from typing import Any, Iterable, Optional
 
+from aiohttp.abc import AbstractResolver, ResolveResult
+from aiohttp.resolver import DefaultResolver
 from aiogram import Bot
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.exceptions import (
@@ -13,13 +16,64 @@ from aiogram.exceptions import (
 )
 from aiogram.types import InlineKeyboardMarkup
 
-from config import BOT_PROXY_URL, BOT_TOKEN
+from config import BOT_API_IP, BOT_PROXY_URL, BOT_TOKEN
 from models.user import User
 from utils.uow import IUnitOfWork, UnitOfWork
 
 logger = logging.getLogger(__name__)
 
 _bot_instance: Optional[Bot] = None
+
+TELEGRAM_API_HOST = "api.telegram.org"
+
+
+class _StaticIPResolver(AbstractResolver):
+    """Резолвер, направляющий запросы к api.telegram.org на заданный IP."""
+
+    def __init__(self, target_host: str, ip: str) -> None:
+        self._target_host = target_host
+        self._ip = ip
+        self._family = socket.AF_INET6 if ":" in ip else socket.AF_INET
+
+    async def resolve(
+        self,
+        host: str,
+        port: int = 0,
+        family: socket.AddressFamily = socket.AF_INET,
+    ) -> list[ResolveResult]:
+        if host == self._target_host:
+            return [
+                ResolveResult(
+                    hostname=host,
+                    host=self._ip,
+                    port=port,
+                    family=self._family,
+                    proto=socket.IPPROTO_TCP,
+                    flags=socket.AI_NUMERICHOST,
+                )
+            ]
+        loop = asyncio.get_running_loop()
+        return await DefaultResolver(loop).resolve(host, port, family)
+
+    async def close(self) -> None:
+        return None
+
+
+class _StaticIPSession(AiohttpSession):
+    """Сессия aiogram с принудительным IP для api.telegram.org."""
+
+    def __init__(self, api_ip: str, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self._connector_init["resolver"] = _StaticIPResolver(TELEGRAM_API_HOST, api_ip)
+
+
+def _create_session() -> Optional[AiohttpSession]:
+    """Собрать сессию бота: приоритет у прокси, затем у заданного IP."""
+    if BOT_PROXY_URL:
+        return AiohttpSession(proxy=BOT_PROXY_URL)
+    if BOT_API_IP:
+        return _StaticIPSession(api_ip=BOT_API_IP)
+    return None
 
 
 def get_bot() -> Optional[Bot]:
@@ -32,7 +86,7 @@ def get_bot() -> Optional[Bot]:
         return None
 
     try:
-        session = AiohttpSession(proxy=BOT_PROXY_URL) if BOT_PROXY_URL else None
+        session = _create_session()
         _bot_instance = Bot(token=BOT_TOKEN, session=session)
         return _bot_instance
     except Exception as exc:

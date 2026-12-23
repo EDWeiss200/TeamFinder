@@ -3,6 +3,7 @@
   flex: 1;
   flex-direction: column;
   background: var(--home-theme, var(--color-blue));
+  transition: background-color 0.5s ease;
 }
 
 .home__demo-notice {
@@ -42,6 +43,10 @@
 
 .home__hero--empty {
   padding-bottom: 0;
+}
+
+.home__hero.home__hero--empty::after {
+  content: none;
 }
 
 /* ── Шапка ─────────────────────────────────────────────── */
@@ -85,30 +90,59 @@
   overflow: hidden;
 }
 
-/* Заголовок лежит поверх сетки, как в макете: координаты взяты из Banner.svg
-   (текст в 1800×746 начинается с x=576, y=23 при кегле ≈104px). */
+/* Затемнение поверх баннера, чтобы белый заголовок читался на любой картинке. */
+.home__hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(7 11 28 / 72%) 0%,
+    rgb(7 11 28 / 34%) 38%,
+    rgb(7 11 28 / 8%) 64%,
+    rgb(7 11 28 / 42%) 100%
+  );
+  pointer-events: none;
+}
+
+/* Заголовок лежит поверх баннера; переносится, чтобы длинные названия помещались. */
 .home__title {
   position: absolute;
   z-index: 1;
-  top: clamp(8px, 1.28vw, 26px);
+  top: clamp(16px, 1.8vw, 36px);
   left: 50%;
   width: 100%;
-  padding: 0 16px;
+  padding: 0 clamp(24px, 7vw, 140px);
   color: #fff;
-  font-size: clamp(26px, 6.3vw, 126px);
+  font-size: clamp(26px, 4.2vw, 80px);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.03em;
   text-align: center;
-  white-space: nowrap;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  text-shadow: 0 4px 24px rgb(0 0 0 / 55%);
   transform: translateX(-50%);
 }
 
 .home__art {
   display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 1800 / 746;
+  object-fit: cover;
   pointer-events: none;
+  animation: home-hero-fade 0.5s ease;
+}
+
+@keyframes home-hero-fade {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .home__hero-bottom {
@@ -158,13 +192,26 @@
 .home__dot {
   width: clamp(24px, 2vw, 34px);
   height: 6px;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
   background: rgb(255 255 255 / 55%);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.home__dot:hover {
+  background: rgb(255 255 255 / 85%);
 }
 
 .home__dot--active {
   width: clamp(28px, 2.3vw, 40px);
-  background: var(--color-ink);
+  background: #fff;
+}
+
+.home__dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 /* ── Блок событий ──────────────────────────────────────── */
@@ -290,14 +337,21 @@
 /* ── Мобильная версия ──────────────────────────────────── */
 
 @media (max-width: 860px) {
-  /* Заголовок уходит в поток: поверх маленького баннера он наезжает на ноутбук. */
+  /* Заголовок уходит в поток: поверх маленького баннера он наезжает на картинку. */
   .home__title {
-    position: static;
+    position: relative;
+    z-index: 1;
+    top: auto;
+    left: auto;
     width: auto;
     padding: clamp(12px, 3vw, 20px) 16px 0;
-    font-size: clamp(30px, 9vw, 46px);
+    font-size: clamp(28px, 8vw, 44px);
     white-space: normal;
     transform: none;
+  }
+
+  .home__art {
+    aspect-ratio: 16 / 9;
   }
 
   .home__hero-bottom {

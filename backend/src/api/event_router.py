@@ -98,6 +98,7 @@ async def get_event_detail(
     result = await service.get_event_detail(
         identifier=event_id_or_invite_code,
         current_user_id=current_user_id,
+        is_superuser=bool(user and user.is_superuser),
     )
 
     # Собираем ответ в формате EventDetailRead

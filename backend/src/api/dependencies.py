@@ -5,6 +5,10 @@ from auth.auth import current_user
 from models.enums import UserRole
 from models.user import User
 from services.event_services import EventServices
+from services.export_services import ExportServices
+from services.matching_services import MatchingServices
+from services.organizer_services import OrganizerServices
+from services.submission_services import SubmissionServices
 from services.team_services import TeamServices
 from services.upload_services import UploadServices
 from services.user_services import UserServices
@@ -31,6 +35,26 @@ def event_service(uow: IUnitOfWork = Depends(get_uow)) -> EventServices:
 def team_service(uow: IUnitOfWork = Depends(get_uow)) -> TeamServices:
     """Провайдер сервиса команд с инъекцией Unit of Work."""
     return TeamServices(uow)
+
+
+def organizer_service(uow: IUnitOfWork = Depends(get_uow)) -> OrganizerServices:
+    """Провайдер сервиса панели организатора."""
+    return OrganizerServices(uow)
+
+
+def matching_service(uow: IUnitOfWork = Depends(get_uow)) -> MatchingServices:
+    """Провайдер сервиса умного матчинга."""
+    return MatchingServices(uow)
+
+
+def export_service(uow: IUnitOfWork = Depends(get_uow)) -> ExportServices:
+    """Провайдер сервиса экспорта в Excel."""
+    return ExportServices(uow)
+
+
+def submission_service(uow: IUnitOfWork = Depends(get_uow)) -> SubmissionServices:
+    """Провайдер сервиса сдачи проектов."""
+    return SubmissionServices(uow)
 
 
 def upload_service() -> UploadServices:

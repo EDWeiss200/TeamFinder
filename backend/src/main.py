@@ -9,6 +9,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from api.event_router import router as event_router
 from api.exception_handlers import register_exception_handlers
+from api.organizer_router import router as organizer_router
 from api.request_router import router as request_router
 from api.team_router import router as team_router
 from api.upload_router import router as upload_router
@@ -42,6 +43,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
 # Регистрация глобальных обработчиков доменных ошибок
@@ -103,6 +105,12 @@ app.include_router(
 # Роутер заявок и приглашений в команды
 app.include_router(
     request_router,
+    prefix="/api/v1",
+)
+
+# Роутер панели организатора, сабмитов и экспорта
+app.include_router(
+    organizer_router,
     prefix="/api/v1",
 )
 

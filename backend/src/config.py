@@ -29,6 +29,8 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 BOT_USERNAME = os.environ.get("BOT_USERNAME", "TeamFinderBot")
 # Необязательный прокси для Telegram Bot API (например, http://127.0.0.1:2080)
 BOT_PROXY_URL = os.environ.get("BOT_PROXY_URL", "").strip()
+# Необязательный IP-адрес api.telegram.org, если системный DNS/маршрут недоступен
+BOT_API_IP = os.environ.get("BOT_API_IP", "").strip()
 
 # Разрешенные CORS-домены
 FRONTEND_URLS = os.environ.get(

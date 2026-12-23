@@ -1,16 +1,15 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { errorMessage, mediaUrl } from '../../api/client.js'
 import { createEvent } from '../../api/organizer.js'
 import { uploadImage } from '../../api/upload.js'
 import { useAuth } from '../../auth/useAuth.js'
 import { FORMAT_LABELS } from '../../lib/labels.js'
-import UserAvatar from '../../components/UserAvatar.jsx'
+import OrganizerLayout from '../Organizer/OrganizerLayout.jsx'
 import './OrganizerEvent.css'
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const ORGANIZER_ROLES = ['organizer', 'admin']
 
 function parseSizeRange(value) {
   const match = value.trim().match(/^(\d+)\s*[-–—]\s*(\d+)$/)
@@ -79,7 +78,7 @@ function UploadBox({ label, previewUrl, uploading, disabled, error, onFile }) {
 }
 
 function OrganizerEvent() {
-  const { user, loading } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
 
   const [title, setTitle] = useState('')
@@ -234,11 +233,11 @@ function OrganizerEvent() {
     try {
       const created = await createEvent(payload)
       if (created?.id) {
-        navigate(`/event/${created.id}`, {
+        navigate(`/organizer/events/${created.id}`, {
           state: { eventCreated: created.title ?? trimmedTitle },
         })
       } else {
-        navigate('/')
+        navigate('/organizer')
       }
     } catch (createError) {
       setError(errorMessage(createError, 'Не удалось создать мероприятие'))
@@ -247,209 +246,157 @@ function OrganizerEvent() {
     }
   }
 
-  if (loading) {
-    return (
-      <main className="organizer-page">
-        <header className="organizer-page__header">
-          <Link className="organizer-page__logo" to="/">
-            Drill Flex
-          </Link>
-          <UserAvatar className="organizer-page__avatar" />
-        </header>
-        <p className="organizer-page__status">Загрузка…</p>
-      </main>
-    )
-  }
-
-  if (!user) {
-    return (
-      <Navigate to="/login" replace state={{ from: '/organizer/events/new' }} />
-    )
-  }
-
-  const isOrganizer = user.is_superuser || ORGANIZER_ROLES.includes(user.role)
-
-  if (!isOrganizer) {
-    return (
-      <main className="organizer-page">
-        <header className="organizer-page__header">
-          <Link className="organizer-page__logo" to="/">
-            Drill Flex
-          </Link>
-          <UserAvatar className="organizer-page__avatar" />
-        </header>
-        <section className="organizer-page__content">
-          <div className="organizer-page__inner">
-            <div className="organizer-denied">
-              <h1 className="organizer-form__title">Регистрация мероприятия</h1>
-              <p className="organizer-denied__text">
-                Создавать мероприятия могут только организаторы. Войдите под аккаунтом
-                организатора или попросите администратора выдать эту роль.
-              </p>
-              <Link className="organizer-denied__link" to="/">
-                На главную
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
-    )
-  }
-
   const disabled = submitting
 
   return (
-    <main className="organizer-page">
-      <header className="organizer-page__header">
-        <Link className="organizer-page__logo" to="/">
-          Drill Flex
-        </Link>
-        <UserAvatar className="organizer-page__avatar" />
-      </header>
-
-      <section className="organizer-page__content">
-        <div className="organizer-page__inner">
-          <form className="organizer-form" onSubmit={handleSubmit}>
+    <OrganizerLayout>
+      <form className="organizer-form" onSubmit={handleSubmit}>
+        <div className="organizer-page-head">
+          <div>
             <h1 className="organizer-form__title">Регистрация мероприятия</h1>
-
-            <input
-              className="organizer-form__input organizer-form__input--name"
-              type="text"
-              name="event-title"
-              placeholder="Название"
-              aria-label="Название мероприятия"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              disabled={disabled}
-            />
-
-            <input
-              className="organizer-form__input organizer-form__input--size"
-              type="text"
-              name="team-size"
-              placeholder="Размер команды (1-1)"
-              aria-label="Размер команды в формате от-до, например 3-5"
-              title="Формат: от-до, например 3-5"
-              value={sizeRange}
-              onChange={(event) => setSizeRange(event.target.value)}
-              disabled={disabled}
-            />
-
-            <div className="organizer-form__dates">
-              <DateField
-                label="Дата начала регистрации"
-                value={registrationStart}
-                onChange={setRegistrationStart}
-                disabled={disabled}
-              />
-              <DateField
-                label="Дата конца регистрации"
-                value={registrationEnd}
-                onChange={setRegistrationEnd}
-                disabled={disabled}
-              />
-              <DateField
-                label="Дата начала мероприятия"
-                value={eventStart}
-                onChange={setEventStart}
-                disabled={disabled}
-              />
-              <DateField
-                label="Дата конца мероприятия"
-                value={eventEnd}
-                onChange={setEventEnd}
-                disabled={disabled}
-              />
-            </div>
-
-            <div className="organizer-form__group">
-              <p className="organizer-form__label">Тип мероприятия</p>
-              <div className="organizer-form__chips" role="group" aria-label="Тип мероприятия">
-                <button
-                  className="organizer-chip"
-                  type="button"
-                  aria-pressed={access === 'open'}
-                  onClick={() => setAccess('open')}
-                  disabled={disabled}
-                >
-                  Открытое
-                </button>
-                <button
-                  className="organizer-chip"
-                  type="button"
-                  aria-pressed={access === 'closed'}
-                  onClick={() => setAccess('closed')}
-                  disabled={disabled}
-                >
-                  Закрытое
-                </button>
-              </div>
-            </div>
-
-            <div className="organizer-form__group">
-              <p className="organizer-form__label">Формат мероприятия</p>
-              <div className="organizer-form__chips" role="group" aria-label="Формат мероприятия">
-                {Object.entries(FORMAT_LABELS).map(([value, label]) => (
-                  <button
-                    className="organizer-chip"
-                    type="button"
-                    key={value}
-                    aria-pressed={format === value}
-                    onClick={() => setFormat(value)}
-                    disabled={disabled}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <textarea
-              className="organizer-form__textarea"
-              name="description"
-              placeholder="Описание"
-              aria-label="Описание мероприятия"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              disabled={disabled}
-            />
-
-            <div className="organizer-form__uploads">
-              <UploadBox
-                label="Загрузите баннер события"
-                previewUrl={mediaUrl(banner?.url)}
-                uploading={uploading.banner}
-                disabled={disabled}
-                error={uploadErrors.banner}
-                onFile={(event) => handleUpload('banner', event)}
-              />
-              <UploadBox
-                label="Загрузите обложку события"
-                previewUrl={mediaUrl(cover?.url)}
-                uploading={uploading.cover}
-                disabled={disabled}
-                error={uploadErrors.cover}
-                onFile={(event) => handleUpload('cover', event)}
-              />
-            </div>
-
-            {error && (
-              <p className="organizer-form__error" role="alert">
-                {error}
-              </p>
-            )}
-
-            <button
-              className="organizer-form__submit"
-              type="submit"
-              disabled={submitting || uploading.banner || uploading.cover}
-            >
-              {submitting ? 'Создаём мероприятие…' : 'Зарегистрировать'}
-            </button>
-          </form>
+            <p className="organizer-page-head__subtitle">
+              Заполните основные параметры хакатона — после создания откроется панель
+              управления участниками, командами и рассылками.
+            </p>
+          </div>
         </div>
-      </section>
-    </main>
+
+        <input
+          className="organizer-form__input organizer-form__input--name"
+          type="text"
+          name="event-title"
+          placeholder="Название"
+          aria-label="Название мероприятия"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          disabled={disabled}
+        />
+
+        <input
+          className="organizer-form__input organizer-form__input--size"
+          type="text"
+          name="team-size"
+          placeholder="Размер команды (1-1)"
+          aria-label="Размер команды в формате от-до, например 3-5"
+          title="Формат: от-до, например 3-5"
+          value={sizeRange}
+          onChange={(event) => setSizeRange(event.target.value)}
+          disabled={disabled}
+        />
+
+        <div className="organizer-form__dates">
+          <DateField
+            label="Дата начала регистрации"
+            value={registrationStart}
+            onChange={setRegistrationStart}
+            disabled={disabled}
+          />
+          <DateField
+            label="Дата конца регистрации"
+            value={registrationEnd}
+            onChange={setRegistrationEnd}
+            disabled={disabled}
+          />
+          <DateField
+            label="Дата начала мероприятия"
+            value={eventStart}
+            onChange={setEventStart}
+            disabled={disabled}
+          />
+          <DateField
+            label="Дата конца мероприятия"
+            value={eventEnd}
+            onChange={setEventEnd}
+            disabled={disabled}
+          />
+        </div>
+
+        <div className="organizer-form__group">
+          <p className="organizer-form__label">Тип мероприятия</p>
+          <div className="organizer-form__chips" role="group" aria-label="Тип мероприятия">
+            <button
+              className="organizer-form__chip"
+              type="button"
+              aria-pressed={access === 'open'}
+              onClick={() => setAccess('open')}
+              disabled={disabled}
+            >
+              Открытое
+            </button>
+            <button
+              className="organizer-form__chip"
+              type="button"
+              aria-pressed={access === 'closed'}
+              onClick={() => setAccess('closed')}
+              disabled={disabled}
+            >
+              Закрытое
+            </button>
+          </div>
+        </div>
+
+        <div className="organizer-form__group">
+          <p className="organizer-form__label">Формат мероприятия</p>
+          <div className="organizer-form__chips" role="group" aria-label="Формат мероприятия">
+            {Object.entries(FORMAT_LABELS).map(([value, label]) => (
+              <button
+                className="organizer-form__chip"
+                type="button"
+                key={value}
+                aria-pressed={format === value}
+                onClick={() => setFormat(value)}
+                disabled={disabled}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <textarea
+          className="organizer-form__textarea"
+          name="description"
+          placeholder="Описание"
+          aria-label="Описание мероприятия"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          disabled={disabled}
+        />
+
+        <div className="organizer-form__uploads">
+          <UploadBox
+            label="Загрузите баннер события"
+            previewUrl={mediaUrl(banner?.url)}
+            uploading={uploading.banner}
+            disabled={disabled}
+            error={uploadErrors.banner}
+            onFile={(event) => handleUpload('banner', event)}
+          />
+          <UploadBox
+            label="Загрузите обложку события"
+            previewUrl={mediaUrl(cover?.url)}
+            uploading={uploading.cover}
+            disabled={disabled}
+            error={uploadErrors.cover}
+            onFile={(event) => handleUpload('cover', event)}
+          />
+        </div>
+
+        {error && (
+          <p className="organizer-form__error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button
+          className="organizer-form__submit"
+          type="submit"
+          disabled={submitting || uploading.banner || uploading.cover}
+        >
+          {submitting ? 'Создаём мероприятие…' : 'Создать хакатон'}
+        </button>
+      </form>
+    </OrganizerLayout>
   )
 }
 

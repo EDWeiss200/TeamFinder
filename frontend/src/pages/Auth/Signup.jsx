@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../../api/client.js'
 import { useAuth } from '../../auth/useAuth.js'
+import { defaultRouteFor } from '../../lib/roles.js'
 import AuthLayout from './AuthLayout.jsx'
 
 const FIELD_ERRORS = {
@@ -23,7 +24,7 @@ function Signup() {
   const { user, register } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = location.state?.from ?? '/'
+  const from = location.state?.from
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -33,7 +34,8 @@ function Signup() {
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    if (user) navigate(from, { replace: true })
+    if (!user) return
+    navigate(from || defaultRouteFor(user), { replace: true })
   }, [user, from, navigate])
 
   const handleSubmit = async (event) => {

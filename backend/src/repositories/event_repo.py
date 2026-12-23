@@ -79,3 +79,40 @@ class EventRepository(SQLAlchemyRepository):
 
         res = await self.session.execute(stmt)
         return res.scalar_one() or 0
+
+    async def get_by_organizer(
+        self,
+        organizer_id: Optional[uuid.UUID] = None,
+        status: Optional[EventStatus] = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> List[Event]:
+        """Список мероприятий организатора (или всех при organizer_id=None)."""
+        stmt = select(self.model)
+        if organizer_id is not None:
+            stmt = stmt.where(self.model.organizer_id == organizer_id)
+        if status is not None:
+            stmt = stmt.where(self.model.status == status)
+
+        stmt = (
+            stmt.order_by(self.model.created_at.desc(), self.model.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        res = await self.session.execute(stmt)
+        return list(res.scalars().all())
+
+    async def count_by_organizer(
+        self,
+        organizer_id: Optional[uuid.UUID] = None,
+        status: Optional[EventStatus] = None,
+    ) -> int:
+        """Подсчёт мероприятий организатора (или всех при organizer_id=None)."""
+        stmt = select(func.count(self.model.id))
+        if organizer_id is not None:
+            stmt = stmt.where(self.model.organizer_id == organizer_id)
+        if status is not None:
+            stmt = stmt.where(self.model.status == status)
+
+        res = await self.session.execute(stmt)
+        return res.scalar_one() or 0

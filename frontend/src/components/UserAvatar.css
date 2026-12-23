@@ -58,6 +58,19 @@
   overflow-wrap: anywhere;
 }
 
+.user-avatar__role {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef1ff;
+  color: #0039c7;
+  font-family: "Golos Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
 .user-avatar__logout {
   width: 100%;
   margin-top: 12px;

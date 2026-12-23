@@ -13,15 +13,26 @@ import './Home.css'
 
 const fallbackPosters = [posterMotopika, posterItone, posterItone, posterMotopika]
 
+const HERO_SLIDE_LIMIT = 6
+const HERO_INTERVAL = 5000
+
 const TABS = [
   { id: 'all', label: 'Все события', status: undefined },
   { id: 'registration', label: 'Доступны для регистрации', status: 'registration' },
 ]
 
+function buildHeroSlides(items) {
+  if (!Array.isArray(items) || items.length === 0) return []
+  const featuredItems = items.filter((item) => item.is_featured)
+  const otherItems = items.filter((item) => !item.is_featured)
+  return [...featuredItems, ...otherItems].slice(0, HERO_SLIDE_LIMIT)
+}
+
 function Home() {
   const [events, setEvents] = useState(null)
   const [activeTab, setActiveTab] = useState('all')
-  const [featured, setFeatured] = useState(null)
+  const [heroSlides, setHeroSlides] = useState([])
+  const [slideIndex, setSlideIndex] = useState(0)
   const [isDemo, setIsDemo] = useState(false)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -39,7 +50,8 @@ function Home() {
         setIsDemo(false)
         setEvents(items)
         if (activeTab === 'all') {
-          setFeatured(items.find((item) => item.is_featured) ?? items[0] ?? null)
+          setHeroSlides(buildHeroSlides(items))
+          setSlideIndex(0)
         }
       })
       .catch((requestError) => {
@@ -48,7 +60,8 @@ function Home() {
         if (isBackendUnavailable(requestError)) {
           setIsDemo(true)
           setError('')
-          setFeatured(demoEvent)
+          setHeroSlides([demoEvent, ...demoHomeEvents])
+          setSlideIndex(0)
           setEvents(
             activeTab === 'registration'
               ? demoHomeEvents.filter((item) => item.status === 'registration')
@@ -68,6 +81,16 @@ function Home() {
     }
   }, [reloadKey, activeTab])
 
+  useEffect(() => {
+    if (heroSlides.length <= 1) return undefined
+
+    const timer = window.setTimeout(() => {
+      setSlideIndex((index) => (index + 1) % heroSlides.length)
+    }, HERO_INTERVAL)
+
+    return () => window.clearTimeout(timer)
+  }, [heroSlides.length, slideIndex])
+
   const reload = useCallback(() => {
     setEvents(null)
     setError('')
@@ -81,8 +104,15 @@ function Home() {
     setActiveTab(tabId)
   }
 
-  const monthLabel = formatMonthYear(events?.[0]?.event_start ?? featured?.event_start)
-  const themeColor = eventThemeColor(featured?.theme_color)
+  const normalizedSlideIndex = heroSlides.length
+    ? slideIndex % heroSlides.length
+    : 0
+  const activeSlide = heroSlides[normalizedSlideIndex] ?? null
+  const heroImage = activeSlide
+    ? mediaUrl(activeSlide.banner_url) || banner
+    : banner
+  const monthLabel = formatMonthYear(events?.[0]?.event_start ?? activeSlide?.event_start)
+  const themeColor = eventThemeColor(activeSlide?.theme_color)
 
   return (
     <main
@@ -91,28 +121,52 @@ function Home() {
     >
       <header className="home__header">
         <Link className="home__logo" to="/">
-          Drill Flex
+          TeamFinder
         </Link>
         <UserAvatar className="home__avatar" />
       </header>
 
-      {featured ? (
-        <section className="home__hero">
-          <h1 className="home__title">{featured.title}</h1>
-          <img className="home__art" src={banner} alt="" aria-hidden="true" />
+      {activeSlide ? (
+        <section
+          className="home__hero"
+          aria-roledescription="carousel"
+          aria-label="Рекомендуемые события"
+        >
+          <img
+            key={activeSlide.id}
+            className="home__art"
+            src={heroImage}
+            alt=""
+            aria-hidden="true"
+          />
+          <h1 className="home__title">{activeSlide.title}</h1>
 
           <div className="home__hero-bottom">
             <span className="home__pill">
-              {formatDateRange(featured.event_start, featured.event_end)}
+              {formatDateRange(activeSlide.event_start, activeSlide.event_end)}
             </span>
 
-            <div className="home__dots" aria-hidden="true">
-              <span className="home__dot home__dot--active" />
-              <span className="home__dot" />
-              <span className="home__dot" />
+            <div className="home__dots" role="group" aria-label="Слайды событий">
+              {heroSlides.map((slide, index) => {
+                const isActive = index === normalizedSlideIndex
+
+                return (
+                  <button
+                    key={slide.id}
+                    className={`home__dot${isActive ? ' home__dot--active' : ''}`}
+                    type="button"
+                    aria-label={`Показать событие «${slide.title}»`}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => setSlideIndex(index)}
+                  />
+                )
+              })}
             </div>
 
-            <Link className="home__pill home__pill--action" to={`/event/${featured.id}`}>
+            <Link
+              className="home__pill home__pill--action"
+              to={`/event/${activeSlide.id}`}
+            >
               К событию
             </Link>
           </div>

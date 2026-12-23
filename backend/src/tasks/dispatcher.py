@@ -47,5 +47,15 @@ class TaskDispatcher:
         if team is not None:
             self.background_tasks.add_task(send_kicked_notification, team)
 
-    def on_broadcast(self, users: Iterable[User], text: str) -> None:
-        self.background_tasks.add_task(send_broadcast_notification, list(users), text)
+    def on_broadcast(
+        self,
+        users: Iterable[User],
+        text: str,
+        event_title: Optional[str] = None,
+    ) -> None:
+        self.background_tasks.add_task(
+            send_broadcast_notification,
+            list(users),
+            text,
+            event_title=event_title,
+        )

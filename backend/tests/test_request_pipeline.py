@@ -1,17 +1,19 @@
 import pytest
-from unittest.mock import AsyncMock
 
 from models.enums import ParticipantSpecialization, TeamRequestStatus, TeamRequestType
 from schemas.team import TeamApplicationCreate, TeamInviteCreate
 from services.team_services import TeamServices
 from utils.exceptions import (
-    AlreadyInTeamError,
-    InvalidStateError,
     PermissionDeniedError,
-    TeamIsFullError,
 )
 
-from tests.conftest import make_event, make_registration, make_team, make_team_request, make_user
+from tests.conftest import (
+    make_event,
+    make_registration,
+    make_team,
+    make_team_request,
+    make_user,
+)
 
 
 def build_service(fake_uow):
@@ -24,7 +26,9 @@ async def test_apply_to_team_creates_request(fake_uow):
     event = make_event()
     captain = make_user()
     user = make_user(specializations=[ParticipantSpecialization.BACKEND.value])
-    team = make_team(event, captain, needed_roles=[ParticipantSpecialization.BACKEND.value])
+    team = make_team(
+        event, captain, needed_roles=[ParticipantSpecialization.BACKEND.value]
+    )
     registration = make_registration(user, event)
     request = make_team_request(
         event,
@@ -44,7 +48,9 @@ async def test_apply_to_team_creates_request(fake_uow):
     fake_uow.requests.get_by_id_with_relations.return_value = request
 
     service = build_service(fake_uow)
-    data = TeamApplicationCreate(message="Хочу в команду", target_role=ParticipantSpecialization.BACKEND)
+    data = TeamApplicationCreate(
+        message="Хочу в команду", target_role=ParticipantSpecialization.BACKEND
+    )
     result = await service.apply_to_team(team.id, user.id, data)
 
     assert result is request
@@ -58,7 +64,9 @@ async def test_invite_user_to_team_creates_request(fake_uow):
     event = make_event()
     captain = make_user()
     user = make_user()
-    team = make_team(event, captain, needed_roles=[ParticipantSpecialization.DESIGN.value])
+    team = make_team(
+        event, captain, needed_roles=[ParticipantSpecialization.DESIGN.value]
+    )
     registration = make_registration(user, event)
     request = make_team_request(
         event,
@@ -78,7 +86,9 @@ async def test_invite_user_to_team_creates_request(fake_uow):
     fake_uow.requests.get_by_id_with_relations.return_value = request
 
     service = build_service(fake_uow)
-    data = TeamInviteCreate(message="Приглашаю", target_role=ParticipantSpecialization.DESIGN)
+    data = TeamInviteCreate(
+        message="Приглашаю", target_role=ParticipantSpecialization.DESIGN
+    )
     result = await service.invite_user_to_team(team.id, captain.id, user.id, data)
 
     assert result is request
@@ -97,7 +107,10 @@ async def test_apply_to_team_anti_collision_accepts_pending_invite(fake_uow):
         event,
         captain,
         max_members=3,
-        needed_roles=[ParticipantSpecialization.DESIGN.value, ParticipantSpecialization.BACKEND.value],
+        needed_roles=[
+            ParticipantSpecialization.DESIGN.value,
+            ParticipantSpecialization.BACKEND.value,
+        ],
     )
     registration = make_registration(user, event)
     existing = make_team_request(
@@ -131,7 +144,9 @@ async def test_apply_to_team_anti_collision_accepts_pending_invite(fake_uow):
 
 
 @pytest.mark.asyncio
-async def test_invite_user_to_team_anti_collision_transforms_pending_application(fake_uow):
+async def test_invite_user_to_team_anti_collision_transforms_pending_application(
+    fake_uow,
+):
     event = make_event()
     captain = make_user()
     user = make_user()
@@ -155,7 +170,9 @@ async def test_invite_user_to_team_anti_collision_transforms_pending_application
     fake_uow.requests.get_by_id_with_relations.return_value = existing
 
     service = build_service(fake_uow)
-    data = TeamInviteCreate(message="новое", target_role=ParticipantSpecialization.DESIGN)
+    data = TeamInviteCreate(
+        message="новое", target_role=ParticipantSpecialization.DESIGN
+    )
     result = await service.invite_user_to_team(team.id, captain.id, user.id, data)
 
     assert result.status == TeamRequestStatus.PENDING_USER
@@ -183,7 +200,9 @@ async def test_captain_approve_request(fake_uow):
     fake_uow.requests.get_by_id_for_update.return_value = request
     fake_uow.teams.get_by_id_for_update.return_value = team
     fake_uow.events.find_one_or_none.return_value = event
-    fake_uow.registrations.get_by_event_and_user_for_update.return_value = candidate_registration
+    fake_uow.registrations.get_by_event_and_user_for_update.return_value = (
+        candidate_registration
+    )
     fake_uow.teams.get_members_count.return_value = 1
     fake_uow.requests.get_by_id_with_relations.return_value = request
 
@@ -198,7 +217,9 @@ async def test_captain_approve_request(fake_uow):
 
 
 @pytest.mark.asyncio
-async def test_user_confirm_request_closes_target_role_and_cancels_overbooking(fake_uow):
+async def test_user_confirm_request_closes_target_role_and_cancels_overbooking(
+    fake_uow,
+):
     event = make_event(max_team_size=3)
     captain = make_user()
     user = make_user(
@@ -208,7 +229,10 @@ async def test_user_confirm_request_closes_target_role_and_cancels_overbooking(f
         event,
         captain,
         max_members=3,
-        needed_roles=[ParticipantSpecialization.DESIGN.value, ParticipantSpecialization.BACKEND.value],
+        needed_roles=[
+            ParticipantSpecialization.DESIGN.value,
+            ParticipantSpecialization.BACKEND.value,
+        ],
     )
     request = make_team_request(
         event,

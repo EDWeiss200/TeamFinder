@@ -1,7 +1,6 @@
 # Файл: backend/tests/test_team_services.py
 """Модульные тесты для TeamServices."""
 
-
 import pytest
 
 from schemas.team import TeamCreate, TeamUpdate
@@ -42,7 +41,9 @@ async def test_create_team_rejects_duplicate_name(fake_uow: FakeUnitOfWork):
         )
 
 
-async def test_create_team_rejects_max_members_below_event_min(fake_uow: FakeUnitOfWork):
+async def test_create_team_rejects_max_members_below_event_min(
+    fake_uow: FakeUnitOfWork,
+):
     """create_team проверяет нижнюю границу размера команды."""
     event = make_event(min_team_size=3)
     creator = make_user()
@@ -100,7 +101,9 @@ async def test_get_event_teams_returns_paginated_response(fake_uow: FakeUnitOfWo
     )
 
 
-async def test_get_team_detail_masks_invite_token_for_outsider(fake_uow: FakeUnitOfWork):
+async def test_get_team_detail_masks_invite_token_for_outsider(
+    fake_uow: FakeUnitOfWork,
+):
     """get_team_detail скрывает invite_token для постороннего пользователя."""
     event = make_event()
     captain = make_user()
@@ -277,6 +280,7 @@ async def test_regenerate_invite_token_rejects_non_captain(fake_uow: FakeUnitOfW
             actor_user_id=outsider.id,
         )
 
+
 async def test_join_by_invite_token_closes_one_role_and_cancels_requests(
     fake_uow: FakeUnitOfWork,
 ):
@@ -295,7 +299,9 @@ async def test_join_by_invite_token_closes_one_role_and_cancels_requests(
     fake_uow.events.find_one_or_none.return_value = event
     fake_uow.users.find_one_or_none.return_value = new_member
     fake_uow.registrations.get_by_event_and_user_for_update.return_value = None
-    fake_uow.teams.get_members_count.return_value = 1  # после входа станет 2 из 2 (команда полная)
+    fake_uow.teams.get_members_count.return_value = (
+        1  # после входа станет 2 из 2 (команда полная)
+    )
     fake_uow.teams.get_by_id_with_members.return_value = team
 
     service = TeamServices(fake_uow)

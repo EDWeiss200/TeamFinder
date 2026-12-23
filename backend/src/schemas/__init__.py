@@ -11,6 +11,14 @@ from schemas.event import (
     SoloParticipantRead,
     UserEventItemRead,
 )
+from schemas.organizer import (
+    AutoMatchResponse,
+    BroadcastAudience,
+    BroadcastRequest,
+    ForceAssignRequest,
+    OrganizerParticipantRead,
+)
+from schemas.submission import SubmissionCreate, SubmissionRead
 from schemas.team import (
     TeamApplicationCreate,
     TeamCreate,
@@ -42,4 +50,11 @@ __all__ = [
     "TeamApplicationCreate",
     "TeamInviteCreate",
     "TeamRequestRead",
+    "SubmissionCreate",
+    "SubmissionRead",
+    "BroadcastAudience",
+    "BroadcastRequest",
+    "ForceAssignRequest",
+    "AutoMatchResponse",
+    "OrganizerParticipantRead",
 ]

@@ -5,7 +5,6 @@ import io
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import UploadFile
@@ -19,7 +18,7 @@ from auth.auth import current_user
 from auth.schemas import UserUpdate
 from main import app
 from models.enums import EventStatus, UserRole
-from schemas.event import EventCreate, EventRegistrationCreate
+from schemas.event import EventCreate
 from schemas.team import TeamCreate, TeamDetailRead, TeamUpdate
 from services.event_services import EventServices
 from services.team_services import TeamServices
@@ -65,7 +64,9 @@ async def test_adv_upload_png_must_convert_to_webp(tmp_path: Path):
     # 2. Файл на диске должен реально иметь формат WEBP, а не просто переименованный PNG
     saved_path = tmp_path / url.split("/")[-1]
     with Image.open(saved_path) as saved_img:
-        assert saved_img.format == "WEBP", f"Файл не сконвертирован в WEBP (формат: {saved_img.format})"
+        assert saved_img.format == "WEBP", (
+            f"Файл не сконвертирован в WEBP (формат: {saved_img.format})"
+        )
 
 
 # ------------------------------------------------------------------
@@ -73,7 +74,9 @@ async def test_adv_upload_png_must_convert_to_webp(tmp_path: Path):
 # ------------------------------------------------------------------
 
 
-async def test_adv_draft_event_hidden_from_regular_participant(fake_uow: FakeUnitOfWork):
+async def test_adv_draft_event_hidden_from_regular_participant(
+    fake_uow: FakeUnitOfWork,
+):
     """SPEC 4.1: мероприятие в статусе DRAFT не должно открываться обычным участникам или анонимам."""
     organizer_id = uuid.uuid4()
     regular_student = make_user(role=UserRole.PARTICIPANT)
@@ -118,9 +121,9 @@ async def test_adv_public_events_filter_registration_excludes_lazily_expired(
         size=20,
     )
 
-    assert all(
-        ev.status == EventStatus.REGISTRATION for ev in result.items
-    ), "В выборку со строгим фильтром status=REGISTRATION попал ивент со статусом TEAM_LOCK!"
+    assert all(ev.status == EventStatus.REGISTRATION for ev in result.items), (
+        "В выборку со строгим фильтром status=REGISTRATION попал ивент со статусом TEAM_LOCK!"
+    )
 
 
 # ------------------------------------------------------------------
@@ -136,7 +139,12 @@ async def test_adv_register_missing_required_custom_field_returns_422(
     user = make_user()
     event = make_event(
         custom_fields_schema=[
-            {"id": "passport", "label": "Серия и номер паспорта", "type": "text", "required": True}
+            {
+                "id": "passport",
+                "label": "Серия и номер паспорта",
+                "type": "text",
+                "required": True,
+            }
         ]
     )
     fake_uow.events.find_one_or_none.return_value = event
@@ -351,7 +359,9 @@ async def test_adv_create_team_captain_specialization_vs_needed_roles(
     event = make_event(min_team_size=2, max_team_size=3)
     captain = make_user(specializations=["backend"])
     reg = make_registration(captain, event)
-    created_team = make_team(event, captain, max_members=2, needed_roles=["backend", "frontend"])
+    created_team = make_team(
+        event, captain, max_members=2, needed_roles=["backend", "frontend"]
+    )
 
     fake_uow.events.find_one_or_none.return_value = event
     fake_uow.registrations.get_by_event_and_user_for_update.return_value = reg
@@ -371,6 +381,10 @@ async def test_adv_create_team_captain_specialization_vs_needed_roles(
             team_data=TeamCreate(
                 name="OverRole Team",
                 max_members=2,
-                needed_roles=["backend", "frontend", "design"],  # 3 роли на 1 свободное место!
+                needed_roles=[
+                    "backend",
+                    "frontend",
+                    "design",
+                ],  # 3 роли на 1 свободное место!
             ),
         )

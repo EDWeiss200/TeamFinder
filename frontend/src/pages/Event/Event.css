@@ -118,30 +118,48 @@
   overflow: hidden;
 }
 
-/* Заголовок лежит поверх сетки баннера, как на главной:
-   координаты взяты из Banner.svg (1800×746). */
+/* Затемнение поверх баннера, чтобы белый заголовок читался на любой картинке. */
+.event-page__hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(7 11 28 / 72%) 0%,
+    rgb(7 11 28 / 34%) 38%,
+    rgb(7 11 28 / 8%) 64%,
+    rgb(7 11 28 / 42%) 100%
+  );
+  pointer-events: none;
+}
+
+/* Заголовок лежит поверх баннера; переносится, чтобы длинные названия помещались. */
 .event-page__hero-title {
   position: absolute;
   z-index: 1;
-  top: clamp(8px, 1.28vw, 26px);
+  top: clamp(16px, 1.8vw, 36px);
   left: 50%;
   width: 100%;
-  padding: 0 16px;
+  padding: 0 clamp(24px, 7vw, 140px);
   color: #fff;
   font-family: Montserrat, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: clamp(26px, 6.3vw, 126px);
+  font-size: clamp(26px, 4.2vw, 80px);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.03em;
   text-align: center;
-  white-space: nowrap;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  text-shadow: 0 4px 24px rgb(0 0 0 / 55%);
   transform: translateX(-50%);
 }
 
 .event-page__art {
   display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 1800 / 746;
+  object-fit: cover;
   pointer-events: none;
 }
 
@@ -362,4 +380,21 @@
   color: var(--color-blue);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .event-page__hero-title {
+    position: relative;
+    z-index: 1;
+    top: auto;
+    left: auto;
+    width: auto;
+    padding: clamp(12px, 3vw, 20px) 16px 0;
+    font-size: clamp(28px, 8vw, 44px);
+    transform: none;
+  }
+
+  .event-page__art {
+    aspect-ratio: 16 / 9;
+  }
 }

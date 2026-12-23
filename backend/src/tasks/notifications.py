@@ -282,10 +282,27 @@ async def send_kicked_notification(
         )
 
 
+def format_broadcast_message(
+    message_text: str,
+    event_title: Optional[str] = None,
+) -> str:
+    """Сформировать текст рассылки с указанием хакатона и отправителя."""
+    escaped_text = html.escape(message_text)
+    title = (event_title or "").strip()
+    if not title:
+        header = "📢 <b>Сообщение от организатора хакатона</b>"
+    else:
+        header = f"📢 <b>Сообщение от организатора хакатона «{html.escape(title)}»</b>"
+    return f"{header}\n\n{escaped_text}"
+
+
 async def send_broadcast_notification(
     users: Iterable[User],
     text: str,
     bot: Optional[Bot] = None,
+    *,
+    event_title: Optional[str] = None,
 ) -> dict[str, int]:
-    """Фоновая массовая рассылка от организатора (задел под Фазу 7)."""
-    return await broadcast_messages(users=users, text=text, bot=bot)
+    """Фоновая массовая рассылка от организатора с указанием хакатона."""
+    formatted_text = format_broadcast_message(text, event_title=event_title)
+    return await broadcast_messages(users=users, text=formatted_text, bot=bot)

@@ -197,14 +197,14 @@ function JoinTeam() {
     >
       <header className="join-page__header">
         <Link className="join-page__logo" to="/">
-          Drill Flex
+          TeamFinder
         </Link>
         <UserAvatar className="join-page__avatar" />
       </header>
 
       <section className="join-page__content">
         <div className="join-page__card">
-          <p className="join-page__eyebrow">Drill Flex · Команды</p>
+          <p className="join-page__eyebrow">TeamFinder · Команды</p>
           {renderBody()}
         </div>
       </section>

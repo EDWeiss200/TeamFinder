@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import banner from '../Home/images/Banner.svg'
-import { errorMessage } from '../../api/client.js'
+import { errorMessage, mediaUrl } from '../../api/client.js'
 import { useAuth } from '../../auth/useAuth.js'
 import { useEvent } from '../../hooks/useEvent.js'
 import { formatDateTime } from '../../lib/dates.js'
@@ -32,7 +32,7 @@ function Event() {
       <main className="event-page">
         <header className="event-page__header">
           <Link className="event-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="event-page__avatar" />
         </header>
@@ -46,7 +46,7 @@ function Event() {
       <main className="event-page">
         <header className="event-page__header">
           <Link className="event-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="event-page__avatar" />
         </header>
@@ -81,7 +81,7 @@ function Event() {
       <main className="event-page">
         <header className="event-page__header">
           <Link className="event-page__logo" to="/">
-            Drill Flex
+            TeamFinder
           </Link>
           <UserAvatar className="event-page__avatar" />
         </header>
@@ -110,6 +110,7 @@ function Event() {
       ? registrationState.registration
       : (current.my_registration ?? null)
   const themeColor = eventThemeColor(current.theme_color)
+  const heroBanner = mediaUrl(current.banner_url) || banner
 
   const tags = []
   const statusLabel = STATUS_LABELS[current.status]
@@ -149,14 +150,14 @@ function Event() {
     >
       <header className="event-page__header">
         <Link className="event-page__logo" to="/">
-          Drill Flex
+          TeamFinder
         </Link>
         <UserAvatar className="event-page__avatar" />
       </header>
 
       <section className="event-page__hero">
         <h1 className="event-page__hero-title">{current.title}</h1>
-        <img className="event-page__art" src={banner} alt="" aria-hidden="true" />
+        <img className="event-page__art" src={heroBanner} alt="" aria-hidden="true" />
       </section>
 
       <section className="event-page__content">

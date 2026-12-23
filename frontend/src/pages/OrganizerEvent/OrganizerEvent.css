@@ -209,7 +209,7 @@
   gap: clamp(10px, 0.84vw, 16px);
 }
 
-.organizer-chip {
+.organizer-form__chip {
   padding: clamp(8px, 0.63vw, 12px) clamp(14px, 1.25vw, 24px);
   border: 0;
   border-radius: 8px;
@@ -223,17 +223,17 @@
   transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.organizer-chip:hover {
+.organizer-form__chip:hover {
   background: #f7f8ff;
   transform: translateY(-1px);
 }
 
-.organizer-chip[aria-pressed="true"] {
+.organizer-form__chip[aria-pressed="true"] {
   background: var(--color-lime);
   box-shadow: none;
 }
 
-.organizer-chip:disabled {
+.organizer-form__chip:disabled {
   opacity: 0.7;
   cursor: default;
   transform: none;
