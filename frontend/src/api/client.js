@@ -118,6 +118,18 @@ const CODE_MESSAGES = {
   REGISTER_USER_ALREADY_EXISTS: 'Пользователь с такой почтой уже зарегистрирован',
 }
 
+/** Ошибка означает именно недоступность бэкенда, а не ошибку API. */
+export function isBackendUnavailable(error) {
+  if (!(error instanceof ApiError)) return false
+  if (error.status === 0) return true
+  if (error.status === 502 || error.status === 503 || error.status === 504) return true
+  return (
+    error.status === 500 &&
+    typeof error.detail === 'string' &&
+    /internal server error|econnrefused|proxy/i.test(error.detail)
+  )
+}
+
 /** Человеческий текст ошибки для показа в интерфейсе. */
 export function errorMessage(error, fallback = 'Не удалось выполнить запрос') {
   if (!(error instanceof ApiError)) return fallback

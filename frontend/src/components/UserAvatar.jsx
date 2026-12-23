@@ -67,7 +67,7 @@ function UserAvatar({ className = '' }) {
             Мой профиль
           </Link>
 
-          {(user.role === 'organizer' || user.is_superuser) && (
+          {(user.role === 'organizer' || user.role === 'admin' || user.is_superuser) && (
             <Link
               className="user-avatar__menu-link"
               to="/organizer/events/new"

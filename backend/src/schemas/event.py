@@ -2,11 +2,13 @@
 
 import uuid
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from models.enums import EventFormat, EventStatus, ParticipantSpecialization
+
+CustomFieldsSchema = Union[List[Dict[str, Any]], Dict[str, Any]]
 
 
 # =====================================================================
@@ -131,7 +133,7 @@ class EventBase(BaseModel):
     event_start: datetime = Field(..., description="Начало основной части мероприятия")
     submission_deadline: datetime = Field(..., description="Дедлайн загрузки решений")
     event_end: datetime = Field(..., description="Окончание мероприятия")
-    custom_fields_schema: Optional[Dict[str, Any]] = Field(
+    custom_fields_schema: Optional[CustomFieldsSchema] = Field(
         default=None,
         description="Схема дополнительных вопросов анкеты под конкретный хакатон",
     )
@@ -139,9 +141,13 @@ class EventBase(BaseModel):
     @model_validator(mode="after")
     def validate_ranges(self):
         if self.min_team_size > self.max_team_size:
-            raise ValueError("Минимальный размер команды не может быть больше максимального")
+            raise ValueError(
+                "Минимальный размер команды не может быть больше максимального"
+            )
         if self.registration_end < self.registration_start:
-            raise ValueError("Дедлайн регистрации не может быть раньше даты начала регистрации")
+            raise ValueError(
+                "Дедлайн регистрации не может быть раньше даты начала регистрации"
+            )
         if self.event_end < self.event_start:
             raise ValueError("Окончание мероприятия не может быть раньше его начала")
         return self
@@ -177,7 +183,7 @@ class EventUpdate(BaseModel):
     event_start: Optional[datetime] = None
     submission_deadline: Optional[datetime] = None
     event_end: Optional[datetime] = None
-    custom_fields_schema: Optional[Dict[str, Any]] = None
+    custom_fields_schema: Optional[CustomFieldsSchema] = None
 
 
 class EventRead(BaseModel):
@@ -212,7 +218,7 @@ class EventDetailRead(EventRead):
     """Схема детальной страницы мероприятия (включает Markdown-описание и регистрацию текущего пользователя)."""
 
     description_md: str
-    custom_fields_schema: Optional[Dict[str, Any]] = None
+    custom_fields_schema: Optional[CustomFieldsSchema] = None
     my_registration: Optional[EventRegistrationRead] = None
 
 

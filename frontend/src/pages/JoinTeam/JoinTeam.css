@@ -1,0 +1,124 @@
+.join-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--join-theme, var(--color-blue));
+  font-family: "Golos Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.join-page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(16px, 2vw, 38px) clamp(16px, 2.6vw, 50px) 0;
+}
+
+.join-page__logo {
+  color: #fff;
+  font-family: Montserrat, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.join-page__avatar {
+  width: clamp(32px, 2.1vw, 40px);
+  height: clamp(32px, 2.1vw, 40px);
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ffffff 0%, #b9c6d8 60%, #7f8fa6 100%);
+}
+
+.join-page__avatar:hover {
+  border-color: #fff;
+}
+
+.join-page__content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(32px, 5vw, 90px) clamp(16px, 2.6vw, 50px);
+}
+
+.join-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(720px, 100%);
+  padding: clamp(24px, 3vw, 48px);
+  border-radius: clamp(20px, 2vw, 32px);
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 25%);
+}
+
+.join-page__eyebrow {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.join-page__title {
+  font-family: Unbounded, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(24px, 2.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.join-page__text {
+  color: #3d4250;
+  font-size: clamp(15px, 1.04vw, 19px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.join-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.join-page__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.join-page__button--primary {
+  border: 0;
+  background: #4e5be5;
+  color: #fff;
+}
+
+.join-page__button--primary:hover {
+  background: #3f4bd1;
+}
+
+.join-page__button--ghost {
+  border: 2px solid #d5d8e2;
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.join-page__button--ghost:hover {
+  border-color: #4e5be5;
+}
+
+.join-page__button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}

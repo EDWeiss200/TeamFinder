@@ -42,7 +42,7 @@ class TeamServices:
                 "Регистрация на это мероприятие закрыта "
                 f"(текущий статус: {event.status.value})"
             )
-        
+
     async def _sync_event_state(self, event) -> None:
         """Применить ленивые переходы статуса мероприятия перед командной операцией."""
         await EventServices(self.uow)._apply_lazy_status_transitions(event)
@@ -265,8 +265,10 @@ class TeamServices:
             if not user:
                 raise EntityNotFoundError(f"Пользователь с ID {user_id} не найден")
 
-            registration = await self.uow.registrations.get_by_event_and_user_for_update(
-                event.id, user_id
+            registration = (
+                await self.uow.registrations.get_by_event_and_user_for_update(
+                    event.id, user_id
+                )
             )
             if not registration:
                 raise InvalidStateError(
@@ -323,13 +325,21 @@ class TeamServices:
                         user_id,
                         exclude_request_id=existing.id,
                     )
+                    cancelled_overbooked = []
                     if current_members_count + 1 >= limit:
-                        await self.uow.requests.cancel_team_pending_requests(
-                            team.id,
-                            exclude_request_id=existing.id,
+                        cancelled_overbooked = (
+                            await self.uow.requests.cancel_team_pending_requests(
+                                team.id,
+                                exclude_request_id=existing.id,
+                            )
                         )
                     await self.uow.commit()
-                    return await self.uow.requests.get_by_id_with_relations(existing.id)
+                    res_req = await self.uow.requests.get_by_id_with_relations(
+                        existing.id
+                    )
+                    if res_req is not None:
+                        res_req._cancelled_overbooked = cancelled_overbooked
+                    return res_req
 
             request_payload = {
                 "event_id": event.id,
@@ -374,10 +384,14 @@ class TeamServices:
 
             target_user = await self.uow.users.find_one_or_none(id=target_user_id)
             if not target_user:
-                raise EntityNotFoundError(f"Пользователь с ID {target_user_id} не найден")
+                raise EntityNotFoundError(
+                    f"Пользователь с ID {target_user_id} не найден"
+                )
 
-            registration = await self.uow.registrations.get_by_event_and_user_for_update(
-                event.id, target_user_id
+            registration = (
+                await self.uow.registrations.get_by_event_and_user_for_update(
+                    event.id, target_user_id
+                )
             )
             if not registration:
                 raise InvalidStateError(
@@ -391,7 +405,9 @@ class TeamServices:
             if current_members_count >= limit:
                 raise TeamIsFullError()
 
-            existing = await self.uow.requests.get_active_request(team.id, target_user_id)
+            existing = await self.uow.requests.get_active_request(
+                team.id, target_user_id
+            )
             if existing:
                 if existing.status == TeamRequestStatus.PENDING_USER:
                     raise InvalidStateError(
@@ -467,9 +483,9 @@ class TeamServices:
                 )
             )
             if not target_registration:
-             raise InvalidStateError("Кандидат не зарегистрирован на мероприятие")
+                raise InvalidStateError("Кандидат не зарегистрирован на мероприятие")
             if target_registration.team_id is not None:
-             raise AlreadyInTeamError()
+                raise AlreadyInTeamError()
 
             current_members_count = await self.uow.teams.get_members_count(team.id)
             limit = min(team.max_members, event.max_team_size)
@@ -562,14 +578,20 @@ class TeamServices:
                 user_id,
                 exclude_request_id=req.id,
             )
+            cancelled_overbooked = []
             if current_members_count + 1 >= limit:
-                await self.uow.requests.cancel_team_pending_requests(
-                    team.id,
-                    exclude_request_id=req.id,
+                cancelled_overbooked = (
+                    await self.uow.requests.cancel_team_pending_requests(
+                        team.id,
+                        exclude_request_id=req.id,
+                    )
                 )
 
             await self.uow.commit()
-            return await self.uow.requests.get_by_id_with_relations(request_id)
+            res_req = await self.uow.requests.get_by_id_with_relations(request_id)
+            if res_req is not None:
+                res_req._cancelled_overbooked = cancelled_overbooked
+            return res_req
 
     async def reject_request(
         self,
@@ -667,7 +689,7 @@ class TeamServices:
                 raise PermissionDeniedError(
                     "Редактировать команду может только капитан, организатор мероприятия или суперпользователь"
                 )
-            
+
             await self._sync_event_state(event)
             if not (actor_user.is_superuser or event.organizer_id == actor_user.id):
                 self._ensure_registration_phase(event)
@@ -719,7 +741,9 @@ class TeamServices:
             # Проверяем статус мероприятия и ленивые дедлайны:
             event = await self.uow.events.find_one_or_none(id=team.event_id)
             if not event:
-                raise EntityNotFoundError(f"Мероприятие с ID {team.event_id} не найдено")
+                raise EntityNotFoundError(
+                    f"Мероприятие с ID {team.event_id} не найдено"
+                )
             await self._sync_event_state(event)
             self._ensure_registration_phase(event)
 
@@ -798,11 +822,18 @@ class TeamServices:
 
             await self.uow.requests.cancel_other_user_requests(event.id, user_id)
 
+            cancelled_overbooked = []
             if current_members_count + 1 >= limit:
-                await self.uow.requests.cancel_team_pending_requests(team.id)
+                cancelled_overbooked = (
+                    await self.uow.requests.cancel_team_pending_requests(team.id)
+                )
 
             await self.uow.commit()
-            return await self.uow.teams.get_by_id_with_members(team.id)
+            updated_team = await self.uow.teams.get_by_id_with_members(team.id)
+            if updated_team is not None:
+                updated_team._cancelled_overbooked = cancelled_overbooked
+                updated_team._joined_user = user
+            return updated_team
 
     async def leave_team(
         self, team_id: uuid.UUID, user_id: uuid.UUID
@@ -850,6 +881,7 @@ class TeamServices:
                 },
             )
 
+            new_captain_user = None
             if team.captain_id == user_id:
                 if not remaining_members:
                     await self.uow.requests.cancel_team_pending_requests(team.id)
@@ -867,9 +899,13 @@ class TeamServices:
                 await self.uow.teams.update(
                     team.id, {"captain_id": new_captain.user_id}
                 )
+                new_captain_user = getattr(new_captain, "user", None)
 
             await self.uow.commit()
-            return await self.uow.teams.get_by_id_with_members(team.id)
+            updated_team = await self.uow.teams.get_by_id_with_members(team.id)
+            if updated_team is not None and new_captain_user is not None:
+                updated_team._new_captain_user = new_captain_user
+            return updated_team
 
     async def kick_member(
         self,
@@ -917,6 +953,16 @@ class TeamServices:
                 if member.user_id != member_user_id
             ]
 
+            kicked_reg = next(
+                (
+                    member
+                    for member in team_with_members.members
+                    if member.user_id == member_user_id
+                ),
+                None,
+            )
+            kicked_user = getattr(kicked_reg, "user", None)
+
             await self.uow.registrations.update(
                 target_registration.id,
                 {
@@ -932,4 +978,7 @@ class TeamServices:
                 return None
 
             await self.uow.commit()
-            return await self.uow.teams.get_by_id_with_members(team.id)
+            updated_team = await self.uow.teams.get_by_id_with_members(team.id)
+            if updated_team is not None:
+                updated_team._kicked_user = kicked_user
+            return updated_team

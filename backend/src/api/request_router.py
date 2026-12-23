@@ -5,7 +5,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Body, Depends, Request
 
-from api.dependencies import team_service
+from api.dependencies import task_dispatcher, team_service
 from auth.auth import current_user
 from models.user import User
 from schemas.team import (
@@ -14,6 +14,7 @@ from schemas.team import (
     TeamRequestRead,
 )
 from services.team_services import TeamServices
+from tasks.dispatcher import TaskDispatcher
 from utils.limiter import limiter
 
 router = APIRouter(tags=["Team Requests"])
@@ -44,8 +45,11 @@ async def apply_to_team(
     user: User = Depends(current_user),
     data: Optional[TeamApplicationCreate] = Body(default=None),
     service: TeamServices = Depends(team_service),
+    tasks: TaskDispatcher = Depends(task_dispatcher),
 ):
-    return await service.apply_to_team(team_id=team_id, user_id=user.id, data=data)
+    req = await service.apply_to_team(team_id=team_id, user_id=user.id, data=data)
+    tasks.on_team_apply(req)
+    return req
 
 
 @router.post(
@@ -61,13 +65,16 @@ async def invite_user_to_team(
     user: User = Depends(current_user),
     data: Optional[TeamInviteCreate] = Body(default=None),
     service: TeamServices = Depends(team_service),
+    tasks: TaskDispatcher = Depends(task_dispatcher),
 ):
-    return await service.invite_user_to_team(
+    req = await service.invite_user_to_team(
         team_id=team_id,
         captain_id=user.id,
         target_user_id=user_id,
         data=data,
     )
+    tasks.on_team_invite(req)
+    return req
 
 
 @router.post(
@@ -79,8 +86,13 @@ async def captain_approve_request(
     request_id: uuid.UUID,
     user: User = Depends(current_user),
     service: TeamServices = Depends(team_service),
+    tasks: TaskDispatcher = Depends(task_dispatcher),
 ):
-    return await service.captain_approve_request(request_id=request_id, captain_id=user.id)
+    req = await service.captain_approve_request(
+        request_id=request_id, captain_id=user.id
+    )
+    tasks.on_captain_approve(req)
+    return req
 
 
 @router.post(
@@ -92,8 +104,11 @@ async def user_confirm_request(
     request_id: uuid.UUID,
     user: User = Depends(current_user),
     service: TeamServices = Depends(team_service),
+    tasks: TaskDispatcher = Depends(task_dispatcher),
 ):
-    return await service.user_confirm_request(request_id=request_id, user_id=user.id)
+    req = await service.user_confirm_request(request_id=request_id, user_id=user.id)
+    tasks.on_user_confirm(req)
+    return req
 
 
 @router.post(

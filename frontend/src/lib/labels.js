@@ -47,3 +47,25 @@ export const FORMAT_LABELS = {
   online: 'Онлайн',
   hybrid: 'Гибрид',
 }
+
+export const REQUEST_STATUS_LABELS = {
+  pending_captain: 'Ждёт решения капитана',
+  pending_user: 'Ждёт подтверждения участника',
+  accepted: 'Принято',
+  rejected: 'Отклонено',
+  cancelled: 'Отменено',
+}
+
+export const REQUEST_TYPE_LABELS = {
+  application: 'Отклик',
+  invite: 'Приглашение',
+}
+
+const EVENT_THEME_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+
+/** Безопасный HEX-цвет события для CSS-переменной. */
+export function eventThemeColor(value) {
+  return typeof value === 'string' && EVENT_THEME_RE.test(value.trim())
+    ? value.trim()
+    : null
+}

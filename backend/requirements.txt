@@ -5,6 +5,7 @@ asyncpg>=0.29.0
 alembic>=1.13.0
 pydantic-settings>=2.2.0
 aiogram>=3.4.0
+aiohttp-socks>=0.8.0
 openpyxl>=3.1.2
 pwdlib[argon2]>=0.2.0
 python-dotenv>=1.0.0

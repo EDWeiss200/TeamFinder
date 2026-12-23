@@ -1,6 +1,6 @@
 """Фабрики зависимостей и проверки прав доступа."""
 
-from fastapi import Depends
+from fastapi import BackgroundTasks, Depends
 from auth.auth import current_user
 from models.enums import UserRole
 from models.user import User
@@ -8,6 +8,7 @@ from services.event_services import EventServices
 from services.team_services import TeamServices
 from services.upload_services import UploadServices
 from services.user_services import UserServices
+from tasks.dispatcher import TaskDispatcher
 from utils.exceptions import PermissionDeniedError
 from utils.uow import IUnitOfWork, UnitOfWork
 
@@ -35,6 +36,10 @@ def team_service(uow: IUnitOfWork = Depends(get_uow)) -> TeamServices:
 def upload_service() -> UploadServices:
     """Провайдер сервиса загрузки медиа-файлов."""
     return UploadServices()
+
+
+def task_dispatcher(background_tasks: BackgroundTasks) -> TaskDispatcher:
+    return TaskDispatcher(background_tasks)
 
 
 async def require_organizer(user: User = Depends(current_user)) -> User:

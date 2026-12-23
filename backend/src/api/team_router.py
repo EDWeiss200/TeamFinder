@@ -5,13 +5,14 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
 
-from api.dependencies import team_service
+from api.dependencies import task_dispatcher, team_service
 from auth.auth import current_user, fastapi_users
 from models.enums import ParticipantSpecialization
 from models.user import User
 from schemas.common import PaginatedResponse
 from schemas.team import TeamCreate, TeamDetailRead, TeamRead, TeamUpdate
 from services.team_services import TeamServices
+from tasks.dispatcher import TaskDispatcher
 
 router = APIRouter(tags=["Teams"])
 
@@ -127,11 +128,13 @@ async def join_by_invite_token(
     invite_token: str,
     user: User = Depends(current_user),
     service: TeamServices = Depends(team_service),
+    tasks: TaskDispatcher = Depends(task_dispatcher),
 ):
     """Добавить пользователя в команду по секретной ссылке."""
     team = await service.join_by_invite_token(
         invite_token=invite_token, user_id=user.id
     )
+    tasks.on_join_by_token(team)
     return await service.get_team_detail(team_id=team.id, current_user=user)
 
 
@@ -144,11 +147,13 @@ async def leave_team(
     team_id: uuid.UUID,
     user: User = Depends(current_user),
     service: TeamServices = Depends(team_service),
+    tasks: TaskDispatcher = Depends(task_dispatcher),
 ):
     """Выйти из команды. Если команда опустела и была удалена, вернётся null."""
     team = await service.leave_team(team_id=team_id, user_id=user.id)
     if team is None:
         return None
+    tasks.on_team_leave(team)
     return await service.get_team_detail(team_id=team.id, current_user=user)
 
 
@@ -162,6 +167,7 @@ async def kick_team_member(
     user_id: uuid.UUID,
     user: User = Depends(current_user),
     service: TeamServices = Depends(team_service),
+    tasks: TaskDispatcher = Depends(task_dispatcher),
 ):
     """Исключить участника из команды капитаном."""
     team = await service.kick_member(
@@ -171,4 +177,5 @@ async def kick_team_member(
     )
     if team is None:
         return None
+    tasks.on_member_kicked(team)
     return await service.get_team_detail(team_id=team.id, current_user=user)

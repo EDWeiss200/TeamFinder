@@ -27,6 +27,8 @@ COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "False").lower() in ("true", "1"
 # Токен Telegram-бота
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 BOT_USERNAME = os.environ.get("BOT_USERNAME", "TeamFinderBot")
+# Необязательный прокси для Telegram Bot API (например, http://127.0.0.1:2080)
+BOT_PROXY_URL = os.environ.get("BOT_PROXY_URL", "").strip()
 
 # Разрешенные CORS-домены
 FRONTEND_URLS = os.environ.get(

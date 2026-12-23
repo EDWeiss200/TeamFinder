@@ -2,8 +2,79 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  background: var(--color-blue);
+  background: var(--event-theme, var(--color-blue));
   font-family: "Golos Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.event-page__status {
+  margin: clamp(24px, 2.1vw, 40px) 0 0;
+  padding: 0 clamp(16px, 7.8vw, 150px);
+  color: #fff;
+  font-size: clamp(15px, 1.04vw, 20px);
+  font-weight: 600;
+}
+
+.event-page__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.event-page__state-title {
+  font-family: Unbounded, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(26px, 3vw, 44px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.event-page__state-text {
+  color: var(--color-muted);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.event-page__state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.event-page__notice--demo {
+  background: #fff4d6;
+  color: #5a4300;
+}
+
+.event-page__registration {
+  margin-top: clamp(16px, 1.6vw, 28px);
+}
+
+.event-page__registered {
+  padding: clamp(12px, 1vw, 18px) clamp(16px, 1.25vw, 24px);
+  border: 1px solid #b9d37b;
+  border-radius: 12px;
+  background: #f2f8e0;
+  color: #33420a;
+}
+
+.event-page__registered-title {
+  font-size: clamp(15px, 1.04vw, 20px);
+  font-weight: 700;
+}
+
+.event-page__registered-text {
+  margin-top: 4px;
+  color: #3d4a1c;
+  font-size: clamp(14px, 0.94vw, 18px);
+  font-weight: 600;
+}
+
+.event-page__registered-link {
+  color: var(--color-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ── Шапка ─────────────────────────────────────────────── */

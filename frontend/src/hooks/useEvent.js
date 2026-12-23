@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getEvent, listEvents } from '../api/events.js'
+import { isBackendUnavailable } from '../api/client.js'
 import { resolveDemoEvent } from '../api/mockData.js'
 
 /**
  * Загружает мероприятие: по id/инвайт-коду либо первое рекомендуемое.
- * Если бэкенд недоступен — отдаёт демо-событие, чтобы страницы не были пустыми.
+ * Демо-событие отдаётся только если бэкенд действительно недоступен;
+ * ошибки API (404, 401, 500 и т.п.) показываются как ошибки.
  */
 export function useEvent(eventId) {
   const [state, setState] = useState({ event: null, loading: true, demo: false, error: null })
@@ -34,7 +36,7 @@ export function useEvent(eventId) {
 
         if (!id) {
           if (alive) {
-            setState({ event: resolveDemoEvent(null), loading: false, demo: true, error: null })
+            setState({ event: null, loading: false, demo: false, error: null })
           }
           return
         }
@@ -43,12 +45,18 @@ export function useEvent(eventId) {
         if (alive) setState({ event, loading: false, demo: false, error: null })
       } catch (error) {
         if (error?.name === 'AbortError' || !alive) return
-        setState({
-          event: resolveDemoEvent(eventId),
-          loading: false,
-          demo: true,
-          error,
-        })
+
+        if (isBackendUnavailable(error)) {
+          setState({
+            event: resolveDemoEvent(eventId),
+            loading: false,
+            demo: true,
+            error: null,
+          })
+          return
+        }
+
+        setState({ event: null, loading: false, demo: false, error })
       }
     }
 

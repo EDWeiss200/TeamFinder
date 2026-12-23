@@ -1,0 +1,178 @@
+.event-reg-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(11 11 15 / 55%);
+}
+
+.event-reg-modal__dialog {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 35%);
+  font-family: "Golos Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.event-reg-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 0;
+}
+
+.event-reg-modal__title {
+  font-family: Unbounded, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.event-reg-modal__subtitle {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.event-reg-modal__close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f1f5;
+  color: var(--color-ink);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.event-reg-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 24px;
+}
+
+.event-reg-modal__hint {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.event-reg-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-reg-modal__label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.event-reg-modal__control {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: #f7f8fa;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.event-reg-modal__control:focus-visible {
+  outline: 2px solid #4e5be5;
+  outline-offset: 1px;
+}
+
+.event-reg-modal__control--textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.event-reg-modal__control[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+
+.event-reg-modal__checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.event-reg-modal__checkbox input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #4e5be5;
+}
+
+.event-reg-modal__description {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.event-reg-modal__field-error,
+.event-reg-modal__error {
+  color: #b3261e;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.event-reg-modal__error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecea;
+}
+
+.event-reg-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.event-reg-modal__cancel,
+.event-reg-modal__submit {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.event-reg-modal__cancel {
+  border: 1px solid var(--color-line);
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.event-reg-modal__submit {
+  border: 0;
+  background: #4e5be5;
+  color: #fff;
+}
+
+.event-reg-modal__cancel:disabled,
+.event-reg-modal__submit:disabled,
+.event-reg-modal__close:disabled {
+  opacity: 0.65;
+  cursor: default;
+}

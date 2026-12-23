@@ -59,7 +59,8 @@ function EditProfileModal({ user, onClose, onSaved }) {
   const displayName = fullName.trim() || user.full_name || user.email || 'Участник'
   const initial = displayName.charAt(0).toUpperCase()
   const avatarPreview = mediaUrl(avatarUrl)
-  const canChooseSpecializations = user.role !== 'organizer'
+  const canChooseSpecializations =
+    user.role !== 'organizer' && user.role !== 'admin' && !user.is_superuser
 
   const toggleSpecialization = (value) => {
     setSpecializations((current) =>

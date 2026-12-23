@@ -10,6 +10,15 @@
   overflow: hidden;
 }
 
+.team-card--clickable {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.team-card--clickable:hover {
+  box-shadow: 5px 5px 28px rgb(0 0 0 / 35%);
+}
+
 .team-card__header {
   display: flex;
   align-items: baseline;
@@ -24,6 +33,28 @@
   font-size: clamp(19px, 1.46vw, 28px);
   font-weight: 700;
   line-height: 1.1;
+}
+
+.team-card__name-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.team-card__name-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.team-card__name-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .team-card__size {

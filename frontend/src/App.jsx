@@ -3,6 +3,7 @@ import Home from './pages/Home/Home.jsx'
 import Event from './pages/Event/Event.jsx'
 import Teams from './pages/Teams/Teams.jsx'
 import Register from './pages/Register/Register.jsx'
+import JoinTeam from './pages/JoinTeam/JoinTeam.jsx'
 import Signup from './pages/Auth/Signup.jsx'
 import Login from './pages/Auth/Login.jsx'
 import Profile from './pages/Profile/Profile.jsx'
@@ -19,6 +20,9 @@ function App() {
         <Route path="/event/:eventId" element={<Event />} />
         <Route path="/teams" element={<Teams />} />
         <Route path="/event/:eventId/teams" element={<Teams />} />
+        <Route path="/event/:eventId/join-team" element={<JoinTeam />} />
+        <Route path="/events/:eventId/join-team" element={<JoinTeam />} />
+        <Route path="/events/:eventId/join" element={<JoinTeam />} />
         <Route path="/register" element={<Register />} />
         <Route path="/event/:eventId/register" element={<Register />} />
         <Route path="/signup" element={<Signup />} />

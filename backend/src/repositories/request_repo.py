@@ -1,5 +1,7 @@
 """Репозиторий для работы с заявками и приглашениями в команды (TeamRequest)."""
 
+from models.team import Team, TeamRequest
+
 import uuid
 from typing import List, Optional
 
@@ -7,7 +9,6 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import joinedload
 
 from models.enums import TeamRequestStatus
-from models.team import TeamRequest
 from utils.repository import SQLAlchemyRepository
 
 
@@ -69,10 +70,14 @@ class RequestRepository(SQLAlchemyRepository):
             TeamRequestStatus.PENDING_CAPTAIN,
             TeamRequestStatus.PENDING_USER,
         ]
-        # Сначала получаем заявки, чтобы иметь возможность отправить уведомления
-        stmt_select = select(self.model).where(
-            self.model.team_id == team_id,
-            self.model.status.in_(active_statuses),
+        # Сначала получаем заявки ВМЕСТЕ с user и team, чтобы отправить уведомления в Telegram
+        stmt_select = (
+            select(self.model)
+            .options(joinedload(self.model.user), joinedload(self.model.team))
+            .where(
+                self.model.team_id == team_id,
+                self.model.status.in_(active_statuses),
+            )
         )
         if exclude_request_id is not None:
             stmt_select = stmt_select.where(self.model.id != exclude_request_id)
@@ -152,11 +157,14 @@ class RequestRepository(SQLAlchemyRepository):
         self,
         request_id: uuid.UUID,
     ) -> Optional[TeamRequest]:
-        """Получить заявку по ID вместе с user/team для ответа API."""
+        """Получить заявку по ID вместе с user, team и team.captain для ответа API и уведомлений."""
         stmt = (
             select(self.model)
             .execution_options(populate_existing=True)
-            .options(joinedload(self.model.user), joinedload(self.model.team))
+            .options(
+                joinedload(self.model.user),
+                joinedload(self.model.team).joinedload(Team.captain),
+            )
             .where(self.model.id == request_id)
         )
         res = await self.session.execute(stmt)

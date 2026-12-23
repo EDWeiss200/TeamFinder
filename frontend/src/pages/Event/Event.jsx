@@ -1,21 +1,115 @@
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import banner from '../Home/images/Banner.svg'
-import { demoEvent } from '../../api/mockData.js'
+import { errorMessage } from '../../api/client.js'
+import { useAuth } from '../../auth/useAuth.js'
 import { useEvent } from '../../hooks/useEvent.js'
 import { formatDateTime } from '../../lib/dates.js'
-import { FORMAT_LABELS, STATUS_LABELS } from '../../lib/labels.js'
+import { eventThemeColor, FORMAT_LABELS, STATUS_LABELS } from '../../lib/labels.js'
 import Markdown from '../../components/Markdown.jsx'
+import EventRegistrationModal from '../../components/EventRegistrationModal.jsx'
 import UserAvatar from '../../components/UserAvatar.jsx'
 import './Event.css'
 
 function Event() {
   const { eventId } = useParams()
   const location = useLocation()
-  const { event } = useEvent(eventId)
-  const current = event ?? demoEvent
+  const { user } = useAuth()
+  const { event, loading, demo, error, reload } = useEvent(eventId)
+  const [registrationState, setRegistrationState] = useState({
+    eventId: null,
+    registration: null,
+  })
+  const [registrationOpen, setRegistrationOpen] = useState(false)
+  const [now] = useState(() => Date.now())
+
   const createdNotice = location.state?.eventCreated
     ? `Мероприятие «${location.state.eventCreated}» создано`
     : ''
+
+  if (loading) {
+    return (
+      <main className="event-page">
+        <header className="event-page__header">
+          <Link className="event-page__logo" to="/">
+            Drill Flex
+          </Link>
+          <UserAvatar className="event-page__avatar" />
+        </header>
+        <p className="event-page__status">Загрузка мероприятия…</p>
+      </main>
+    )
+  }
+
+  if (error && !event) {
+    return (
+      <main className="event-page">
+        <header className="event-page__header">
+          <Link className="event-page__logo" to="/">
+            Drill Flex
+          </Link>
+          <UserAvatar className="event-page__avatar" />
+        </header>
+        <section className="event-page__content">
+          <div className="event-page__inner">
+            <div className="event-page__state">
+              <h1 className="event-page__state-title">Не удалось загрузить мероприятие</h1>
+              <p className="event-page__state-text">
+                {errorMessage(error, 'Проверьте адрес или попробуйте позже')}
+              </p>
+              <div className="event-page__state-actions">
+                <button
+                  className="event-page__button event-page__button--primary"
+                  type="button"
+                  onClick={reload}
+                >
+                  Повторить
+                </button>
+                <Link className="event-page__button event-page__button--dark" to="/">
+                  На главную
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    )
+  }
+
+  if (!event) {
+    return (
+      <main className="event-page">
+        <header className="event-page__header">
+          <Link className="event-page__logo" to="/">
+            Drill Flex
+          </Link>
+          <UserAvatar className="event-page__avatar" />
+        </header>
+        <section className="event-page__content">
+          <div className="event-page__inner">
+            <div className="event-page__state">
+              <h1 className="event-page__state-title">Мероприятие не найдено</h1>
+              <p className="event-page__state-text">
+                Возможно, оно снято с публикации или ссылка устарела.
+              </p>
+              <div className="event-page__state-actions">
+                <Link className="event-page__button event-page__button--primary" to="/">
+                  На главную
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    )
+  }
+
+  const current = event
+  const registered =
+    registrationState.eventId === current.id
+      ? registrationState.registration
+      : (current.my_registration ?? null)
+  const themeColor = eventThemeColor(current.theme_color)
 
   const tags = []
   const statusLabel = STATUS_LABELS[current.status]
@@ -38,8 +132,21 @@ function Event() {
     },
   ]
 
+  const isRegistrationOpen =
+    current.status === 'registration' &&
+    (!current.registration_end || new Date(current.registration_end).getTime() > now)
+
+  const handleRegistered = (registration) => {
+    setRegistrationState({ eventId: current.id, registration })
+    setRegistrationOpen(false)
+    reload()
+  }
+
   return (
-    <main className="event-page">
+    <main
+      className="event-page"
+      style={themeColor ? { '--event-theme': themeColor } : undefined}
+    >
       <header className="event-page__header">
         <Link className="event-page__logo" to="/">
           Drill Flex
@@ -54,6 +161,12 @@ function Event() {
 
       <section className="event-page__content">
         <div className="event-page__inner">
+          {demo && (
+            <p className="event-page__notice event-page__notice--demo" role="status">
+              Демо-режим: бэкенд недоступен, показаны примерные данные.
+            </p>
+          )}
+
           {createdNotice && (
             <p className="event-page__notice" role="status">
               {createdNotice}
@@ -86,6 +199,43 @@ function Event() {
             ))}
           </dl>
 
+          {!demo && user && (
+            <div className="event-page__registration">
+              {registered ? (
+                <div className="event-page__registered" role="status">
+                  <p className="event-page__registered-title">
+                    Вы зарегистрированы на мероприятие
+                  </p>
+                  {registered.team_id ? (
+                    <p className="event-page__registered-text">
+                      Вы состоите в команде.{' '}
+                      <Link className="event-page__registered-link" to={`/event/${current.id}/teams`}>
+                        Открыть команду
+                      </Link>
+                    </p>
+                  ) : (
+                    <p className="event-page__registered-text">
+                      Вы пока без команды — найдите подходящую или создайте свою.{' '}
+                      <Link className="event-page__registered-link" to={`/event/${current.id}/teams`}>
+                        Найти команду
+                      </Link>
+                    </p>
+                  )}
+                </div>
+              ) : isRegistrationOpen ? (
+                <button
+                  className="event-page__button event-page__button--primary"
+                  type="button"
+                  onClick={() => setRegistrationOpen(true)}
+                >
+                  Зарегистрироваться на событие
+                </button>
+              ) : (
+                <p className="event-page__registered-text">Регистрация на мероприятие закрыта.</p>
+              )}
+            </div>
+          )}
+
           <div className="event-page__actions">
             <Link
               className="event-page__button event-page__button--primary"
@@ -114,13 +264,19 @@ function Event() {
           </div>
 
           <div className="event-page__section">
-            <h3 className="event-page__heading">Контакты</h3>
-            <a className="event-page__contact" href="mailto:DrillFlex@gmail.com">
-              DrillFlex@gmail.com
-            </a>
+            <h3 className="event-page__heading">Организатор</h3>
+            <p className="event-page__contact">{current.organizer_name || 'Не указан'}</p>
           </div>
         </div>
       </section>
+
+      {registrationOpen && user && !demo && (
+        <EventRegistrationModal
+          event={current}
+          onClose={() => setRegistrationOpen(false)}
+          onRegistered={handleRegistered}
+        />
+      )}
     </main>
   )
 }
